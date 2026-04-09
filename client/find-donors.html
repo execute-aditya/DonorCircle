@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Find Donors — DonorCircle</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = { darkMode:"class", theme:{ extend:{ colors:{ "on-error-container":"#93000a","surface-dim":"#d9dadb","inverse-primary":"#ffb4a9","on-error":"#ffffff","tertiary-container":"#007296","background":"#f8f9fa","on-primary":"#ffffff","on-tertiary":"#ffffff","secondary-container":"#cfe2f9","on-tertiary-container":"#d3eeff","surface-container-low":"#f3f4f5","on-tertiary-fixed-variant":"#004d66","inverse-on-surface":"#f0f1f2","on-background":"#191c1d","secondary-fixed":"#d1e4fb","secondary":"#4e6073","error-container":"#ffdad6","surface":"#f8f9fa","primary":"#9e2016","on-secondary-container":"#526478","surface-tint":"#b02d21","surface-container-high":"#e7e8e9","surface-container":"#edeeef","surface-bright":"#f8f9fa","tertiary-fixed":"#c0e8ff","primary-container":"#c0392b","outline-variant":"#e1bfb9","tertiary":"#005875","on-surface-variant":"#59413d","tertiary-fixed-dim":"#80d0f8","inverse-surface":"#2e3132","on-secondary-fixed":"#091d2e","outline":"#8d706c","surface-container-lowest":"#ffffff","primary-fixed-dim":"#ffb4a9","on-primary-fixed-variant":"#8e130c","on-secondary-fixed-variant":"#36485b","on-primary-fixed":"#410000","error":"#ba1a1a","on-secondary":"#ffffff","surface-container-highest":"#e1e3e4","primary-fixed":"#ffdad5","secondary-fixed-dim":"#b5c8df","on-primary-container":"#ffe5e1","surface-variant":"#e1e3e4","on-surface":"#191c1d","on-tertiary-fixed":"#001e2b" }, borderRadius:{ "DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px" }, fontFamily:{ "headline":["Manrope"],"body":["Inter"],"label":["Inter"] } } } }
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .editorial-shadow { box-shadow: 0 8px 32px -4px rgba(25, 28, 29, 0.06); }
+</style>
+</head>
+<body class="bg-background text-on-background font-body">
+
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-slate-50/70 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto">
+<div class="text-2xl font-black text-red-800 flex items-center gap-2 font-['Manrope'] tracking-tight">
+<span class="material-symbols-outlined text-primary">bloodtype</span> DonorCircle
+</div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-slate-600 hover:text-red-600 transition-colors font-['Manrope'] tracking-tight" href="index.html">Home</a>
+<a class="text-red-700 font-bold border-b-2 border-red-700 font-['Manrope'] tracking-tight" href="find-donors.html">Find Donors</a>
+<a class="text-slate-600 hover:text-red-600 transition-colors font-['Manrope'] tracking-tight" href="request-blood.html">Request Blood</a>
+<a class="text-slate-600 hover:text-red-600 transition-colors font-['Manrope'] tracking-tight" href="dashboard.html">Dashboard</a>
+<a class="text-slate-600 hover:text-red-600 transition-colors font-['Manrope'] tracking-tight" href="admin.html">Admin Panel</a>
+</div>
+<div class="flex items-center gap-3">
+<a href="login.html" class="text-slate-600 hover:text-red-600 transition-colors font-['Manrope'] font-semibold tracking-tight hidden md:inline-block">Login</a>
+<button onclick="window.location.href='register.html'" class="hidden lg:block bg-primary text-on-primary px-6 py-2.5 rounded-xl font-semibold hover:bg-primary-container transition-colors duration-300">Register as Donor</button>
+</div>
+</div>
+</nav>
+
+<main class="pt-24 pb-16 px-6 max-w-7xl mx-auto">
+<header class="mb-12">
+<h1 class="text-5xl md:text-6xl font-black tracking-tighter text-on-surface mb-4">Community <span class="text-primary">Life-Lines</span>.</h1>
+<p class="text-lg text-secondary max-w-2xl leading-relaxed">Browse our verified network of humanitarian donors. Filter by critical blood group and proximity.</p>
+</header>
+
+<!-- Search & Filter Bar -->
+<section class="bg-surface-container-low rounded-2xl p-6 md:p-8 mb-12 shadow-sm">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
+<div class="space-y-2">
+<label class="text-xs font-bold uppercase tracking-widest text-secondary block">Blood Group</label>
+<div class="relative">
+<select id="filter-blood" class="w-full bg-surface-container-lowest border-none rounded-xl py-3 px-4 text-on-surface focus:ring-2 focus:ring-primary appearance-none">
+<option value="">All Types</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 text-secondary pointer-events-none">expand_more</span>
+</div>
+</div>
+<div class="space-y-2">
+<label class="text-xs font-bold uppercase tracking-widest text-secondary block">City / Region</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-3 text-secondary">location_on</span>
+<input id="filter-city" class="w-full bg-surface-container-lowest border-none rounded-xl py-3 pl-10 pr-4 text-on-surface focus:ring-2 focus:ring-primary placeholder:text-slate-400" placeholder="e.g. London" type="text"/>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-center">
+<label class="text-xs font-bold uppercase tracking-widest text-secondary block">Radius</label>
+<span id="radius-label" class="text-xs font-bold text-primary">25 km</span>
+</div>
+<input id="filter-radius" class="w-full h-2 bg-surface-container-high rounded-full appearance-none accent-primary cursor-pointer" max="50" min="1" type="range" value="25" oninput="document.getElementById('radius-label').textContent = this.value + ' km'"/>
+</div>
+<button onclick="searchDonors()" class="bg-primary text-on-primary h-[48px] rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-primary-container transition-all">
+<span class="material-symbols-outlined">search</span> Find Matches
+</button>
+</div>
+</section>
+
+<!-- Results header -->
+<div class="flex justify-between items-center mb-8">
+<div class="flex bg-surface-container-high p-1 rounded-xl">
+<button id="grid-btn" onclick="setView('grid')" class="px-6 py-2 rounded-lg bg-surface-container-lowest shadow-sm text-sm font-bold text-on-surface flex items-center gap-2"><span class="material-symbols-outlined text-sm">grid_view</span> Grid View</button>
+<button id="list-btn" onclick="setView('list')" class="px-6 py-2 rounded-lg text-sm font-bold text-secondary flex items-center gap-2 hover:bg-surface-container-low transition-colors"><span class="material-symbols-outlined text-sm">list</span> List View</button>
+</div>
+<div class="hidden md:flex items-center gap-4 text-sm text-secondary">
+<span id="result-count" class="font-medium">Searching...</span>
+</div>
+</div>
+
+<!-- Donor Grid -->
+<div id="donor-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+
+<!-- Empty State -->
+<div id="empty-state" class="hidden mt-32 mb-16 text-center max-w-lg mx-auto">
+<div class="relative inline-block mb-8">
+<div class="absolute inset-0 bg-primary/10 blur-3xl rounded-full"></div>
+<div class="relative bg-surface-container-lowest w-32 h-32 rounded-3xl flex items-center justify-center shadow-lg mx-auto transform -rotate-6"><span class="material-symbols-outlined text-5xl text-slate-200">person_off</span></div>
+<div class="absolute -bottom-2 -right-2 bg-primary w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg transform rotate-12"><span class="material-symbols-outlined text-on-primary">search_off</span></div>
+</div>
+<h2 class="text-3xl font-black tracking-tight mb-4">No matching donors found in this radius.</h2>
+<p class="text-secondary leading-relaxed mb-8">Try expanding your radius or searching for a broader blood group compatibility.</p>
+<div class="flex flex-col sm:flex-row gap-4 justify-center">
+<button onclick="clearAndSearch()" class="bg-surface-container-high text-on-surface px-8 py-3 rounded-xl font-bold hover:bg-slate-200 transition-colors">Clear Filters</button>
+<button onclick="window.location.href='request-blood.html'" class="bg-primary text-on-primary px-8 py-3 rounded-xl font-bold hover:bg-primary-container transition-colors shadow-lg shadow-primary/20">Request Help Locally</button>
+</div>
+</div>
+</main>
+
+<footer class="bg-slate-100 w-full py-12 px-6 border-t border-slate-200">
+<div class="max-w-7xl mx-auto text-center text-slate-500 text-sm">© 2024 DonorCircle. The Clinical Editorial.</div>
+</footer>
+
+<script>
+const API = '';
+const getToken = () => localStorage.getItem('dc_token');
+
+const bloodColors = { 'O-':'bg-primary text-on-primary','O+':'bg-primary text-on-primary','A+':'bg-tertiary text-on-tertiary','A-':'bg-tertiary text-on-tertiary','B+':'bg-primary text-on-primary','B-':'bg-primary text-on-primary','AB+':'bg-tertiary text-on-tertiary','AB-':'bg-tertiary text-on-tertiary' };
+
+async function searchDonors() {
+  const bloodGroup = document.getElementById('filter-blood').value;
+  const city = document.getElementById('filter-city').value;
+  const radius = document.getElementById('filter-radius').value;
+
+  document.getElementById('result-count').textContent = 'Searching...';
+  document.getElementById('donor-grid').innerHTML = '<div class="col-span-3 flex items-center justify-center py-16 text-secondary"><span class="material-symbols-outlined animate-spin mr-2">progress_activity</span> Finding donors...</div>';
+  document.getElementById('empty-state').classList.add('hidden');
+
+  try {
+    const params = new URLSearchParams();
+    if (bloodGroup) params.set('bloodGroup', bloodGroup);
+    if (city) params.set('city', city);
+    params.set('radius', radius);
+
+    const r = await fetch(`${API}/api/donors/search?${params}`);
+    const data = await r.json();
+    const donors = data.donors || [];
+
+    document.getElementById('result-count').textContent = `Found ${data.total || donors.length} Donor${donors.length !== 1 ? 's' : ''}`;
+
+    if (!donors.length) {
+      document.getElementById('donor-grid').innerHTML = '';
+      document.getElementById('empty-state').classList.remove('hidden');
+      return;
+    }
+
+    const colors = bloodColors;
+    document.getElementById('donor-grid').innerHTML = donors.map((d, i) => {
+      const statusColor = d.isAvailable ? 'bg-green-50 text-green-700' : 'bg-orange-50 text-orange-700';
+      const statusLabel = d.isAvailable ? 'Available Now' : 'Unavailable';
+      const dotColor = d.isAvailable ? 'bg-green-500' : 'bg-orange-400';
+      const badgeColor = colors[d.bloodGroup] || 'bg-primary text-on-primary';
+      const initials = `${(d.firstName||'')[0]}${(d.lastName||'')[0]}`;
+      const reliabilityDots = Array.from({length:5}, (_,j) => `<span class="w-1.5 h-1.5 rounded-full ${j < 4 ? 'bg-primary' : 'bg-slate-200'}"></span>`).join('');
+
+      return `
+        <div class="group relative bg-surface-container-lowest rounded-2xl p-6 transition-all duration-300 hover:shadow-[0_32px_64px_-12px_rgba(25,28,29,0.06)] overflow-visible">
+          <div class="absolute -top-3 -right-3 ${badgeColor} px-4 py-1 rounded-full text-xs font-black tracking-tighter z-10">${d.bloodGroup}</div>
+          <div class="flex items-start gap-5 mb-6">
+            <div class="relative">
+              <div class="w-20 h-20 rounded-2xl bg-primary-fixed flex items-center justify-center text-primary font-black text-2xl">${initials}</div>
+              <div class="absolute -bottom-1 -right-1 w-5 h-5 ${dotColor} border-4 border-surface-container-lowest rounded-full"></div>
+            </div>
+            <div>
+              <h3 class="text-xl font-bold text-on-surface mb-1">${d.firstName} ${d.lastName}</h3>
+              <div class="flex items-center gap-2 text-secondary text-sm"><span class="material-symbols-outlined text-sm">near_me</span> ${d.city || 'Unknown'}</div>
+              <div class="mt-2 inline-flex items-center gap-1 px-2 py-0.5 ${statusColor} text-[10px] font-bold uppercase tracking-wider rounded-md">${statusLabel}</div>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <div class="flex justify-between items-center py-3 border-t border-slate-100">
+              <span class="text-xs font-bold text-secondary uppercase tracking-widest">Reliability</span>
+              <div class="flex gap-1">${reliabilityDots}</div>
+            </div>
+            <button onclick="requestDonor('${d._id}','${d.firstName} ${d.lastName}')" class="w-full py-4 rounded-xl bg-surface-container-high text-on-surface font-bold text-sm hover:bg-primary hover:text-on-primary transition-all duration-300 flex items-center justify-center gap-2">Request This Donor</button>
+          </div>
+        </div>`;
+    }).join('');
+  } catch(e) {
+    document.getElementById('donor-grid').innerHTML = '<p class="col-span-3 text-center text-secondary py-8">Error loading donors.</p>';
+  }
+}
+
+function requestDonor(donorId, donorName) {
+  const token = getToken();
+  if (!token) { alert('Please log in or register as a patient to send a request.'); return; }
+  alert(`Request feature: In production, this would open a request form pre-filled for ${donorName}. For now, use the "Request Blood" page.`);
+}
+
+function clearAndSearch() {
+  document.getElementById('filter-blood').value = '';
+  document.getElementById('filter-city').value = '';
+  document.getElementById('filter-radius').value = '25';
+  document.getElementById('radius-label').textContent = '25 km';
+  searchDonors();
+}
+
+function setView(view) {
+  const grid = document.getElementById('donor-grid');
+  if (view === 'list') {
+    grid.className = 'space-y-4';
+    document.getElementById('grid-btn').className = 'px-6 py-2 rounded-lg text-sm font-bold text-secondary flex items-center gap-2';
+    document.getElementById('list-btn').className = 'px-6 py-2 rounded-lg bg-surface-container-lowest shadow-sm text-sm font-bold text-on-surface flex items-center gap-2';
+  } else {
+    grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8';
+    document.getElementById('grid-btn').className = 'px-6 py-2 rounded-lg bg-surface-container-lowest shadow-sm text-sm font-bold text-on-surface flex items-center gap-2';
+    document.getElementById('list-btn').className = 'px-6 py-2 rounded-lg text-sm font-bold text-secondary flex items-center gap-2';
+  }
+}
+
+window.addEventListener('DOMContentLoaded', searchDonors);
+</script>
+</body>
+</html>

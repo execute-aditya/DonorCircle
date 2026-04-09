@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DonorCircle — Register as a Donor</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = { darkMode:"class", theme:{ extend:{ colors:{ "on-error-container":"#93000a","surface-dim":"#d9dadb","inverse-primary":"#ffb4a9","on-error":"#ffffff","tertiary-container":"#007296","background":"#f8f9fa","on-primary":"#ffffff","on-tertiary":"#ffffff","secondary-container":"#cfe2f9","on-tertiary-container":"#d3eeff","surface-container-low":"#f3f4f5","on-tertiary-fixed-variant":"#004d66","inverse-on-surface":"#f0f1f2","on-background":"#191c1d","secondary-fixed":"#d1e4fb","secondary":"#4e6073","error-container":"#ffdad6","surface":"#f8f9fa","primary":"#9e2016","on-secondary-container":"#526478","surface-tint":"#b02d21","surface-container-high":"#e7e8e9","surface-container":"#edeeef","surface-bright":"#f8f9fa","tertiary-fixed":"#c0e8ff","primary-container":"#c0392b","outline-variant":"#e1bfb9","tertiary":"#005875","on-surface-variant":"#59413d","tertiary-fixed-dim":"#80d0f8","inverse-surface":"#2e3132","on-secondary-fixed":"#091d2e","outline":"#8d706c","surface-container-lowest":"#ffffff","primary-fixed-dim":"#ffb4a9","on-primary-fixed-variant":"#8e130c","on-secondary-fixed-variant":"#36485b","on-primary-fixed":"#410000","error":"#ba1a1a","on-secondary":"#ffffff","surface-container-highest":"#e1e3e4","primary-fixed":"#ffdad5","secondary-fixed-dim":"#b5c8df","on-primary-container":"#ffe5e1","surface-variant":"#e1e3e4","on-surface":"#191c1d","on-tertiary-fixed":"#001e2b" }, borderRadius:{ "DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px" }, fontFamily:{ "headline":["Manrope"],"body":["Inter"],"label":["Inter"] } } } }
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; }
+  h1, h2, h3 { font-family: 'Manrope', sans-serif; }
+  .step-panel { display: none; }
+  .step-panel.active { display: block; }
+  #banner { display:none; position:fixed; top:80px; left:50%; transform:translateX(-50%); z-index:200; padding:12px 24px; border-radius:12px; font-weight:700; font-size:14px; }
+</style>
+</head>
+<body class="bg-surface text-on-surface">
+
+<div id="banner"></div>
+
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-slate-50/70 backdrop-blur-md shadow-sm border-none">
+<div class="flex justify-between items-center px-6 py-4 max-w-full">
+<div class="text-2xl font-black text-red-800 flex items-center gap-2 font-['Manrope'] tracking-tight">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">bloodtype</span> DonorCircle
+</div>
+<nav class="hidden md:flex items-center gap-8 font-['Manrope'] tracking-tight">
+<a class="text-slate-600 hover:text-red-600 transition-colors" href="index.html">Home</a>
+<a class="text-slate-600 hover:text-red-600 transition-colors" href="find-donors.html">Find Donors</a>
+<a class="text-slate-600 hover:text-red-600 transition-colors" href="request-blood.html">Request Blood</a>
+<a class="text-slate-600 hover:text-red-600 transition-colors" href="dashboard.html">Dashboard</a>
+</nav>
+</div>
+</nav>
+
+<main class="pt-32 pb-20 px-4 md:px-8 max-w-6xl mx-auto min-h-screen">
+<header class="mb-12">
+<h1 class="text-5xl md:text-6xl font-extrabold tracking-tighter text-on-surface mb-4">Join the Circle of <span class="text-primary">Life.</span></h1>
+<p class="text-secondary max-w-2xl font-body text-lg leading-relaxed">Your registration is the first step toward medical grace. Fill in your clinical profile to become a certified donor.</p>
+</header>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+<!-- Sidebar: Progress -->
+<div class="lg:col-span-3 sticky top-32">
+<div class="space-y-8">
+<div class="relative">
+<div id="progress-step1" class="flex items-center gap-4 mb-8">
+<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-lg">1</div>
+<div><p class="text-xs font-label uppercase tracking-widest text-primary font-bold">Step 1</p><p class="font-headline font-bold text-on-surface">Personal Details</p></div>
+</div>
+<div id="progress-step2" class="flex items-center gap-4 mb-8 opacity-40">
+<div class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center font-bold text-lg border border-outline-variant/20">2</div>
+<div><p class="text-xs font-label uppercase tracking-widest text-secondary font-bold">Step 2</p><p class="font-headline font-bold text-on-surface">Medical History</p></div>
+</div>
+<div id="progress-step3" class="flex items-center gap-4 opacity-40">
+<div class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center font-bold text-lg border border-outline-variant/20">3</div>
+<div><p class="text-xs font-label uppercase tracking-widest text-secondary font-bold">Step 3</p><p class="font-headline font-bold text-on-surface">Verification</p></div>
+</div>
+<div class="absolute left-5 top-10 bottom-5 w-0.5 bg-surface-container-high -z-10">
+<div id="progress-line" class="h-1/3 w-full bg-primary transition-all duration-500"></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Form -->
+<div class="lg:col-span-9">
+<div class="bg-surface-container-lowest p-8 md:p-12 rounded-[2rem] shadow-sm border border-outline-variant/10">
+<form id="register-form">
+
+<!-- STEP 1 -->
+<section class="step-panel active space-y-8" id="step-1">
+<div class="flex items-center justify-between">
+<h2 class="text-3xl font-headline font-bold">Clinical Identity</h2>
+<span class="bg-primary text-on-primary px-4 py-1 rounded-full text-xs font-label tracking-widest font-bold uppercase">Active</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+<div class="space-y-2"><label class="block text-xs font-label uppercase tracking-widest text-secondary font-bold ml-1">First Name</label><input id="firstName" class="w-full px-6 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-primary transition-all" placeholder="First Name" type="text" required/></div>
+<div class="space-y-2"><label class="block text-xs font-label uppercase tracking-widest text-secondary font-bold ml-1">Last Name</label><input id="lastName" class="w-full px-6 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-primary transition-all" placeholder="Last Name" type="text" required/></div>
+<div class="grid grid-cols-2 gap-4">
+<div class="space-y-2"><label class="block text-xs font-label uppercase tracking-widest text-secondary font-bold ml-1">Age</label><input id="age" class="w-full px-6 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-primary transition-all" placeholder="24" type="number" min="18"/></div>
+<div class="space-y-2"><label class="block text-xs font-label uppercase tracking-widest text-secondary font-bold ml-1">Gender</label><select id="gender" class="w-full px-6 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-primary transition-all appearance-none"><option>Male</option><option>Female</option><option>Other</option></select></div>
+</div>
+<div class="space-y-2"><label class="block text-xs font-label uppercase tracking-widest text-secondary font-bold ml-1">Blood Group</label><select id="reg-bloodGroup" class="w-full px-6 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-primary transition-all appearance-none"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+<div class="space-y-2"><label class="block text-xs font-label uppercase tracking-widest text-secondary font-bold ml-1">Mobile Contact</label><input id="phone" class="w-full px-6 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-primary transition-all" placeholder="+1 (555) 000-0000" type="tel"/></div>
+<div class="space-y-2"><label class="block text-xs font-label uppercase tracking-widest text-secondary font-bold ml-1">Email Address</label><input id="email" class="w-full px-6 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-primary transition-all" placeholder="you@example.com" type="email" required/></div>
+<div class="space-y-2"><label class="block text-xs font-label uppercase tracking-widest text-secondary font-bold ml-1">Password</label><input id="password" class="w-full px-6 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-primary transition-all" placeholder="••••••••" type="password" required/></div>
+<div class="grid grid-cols-2 gap-4">
+<div class="space-y-2"><label class="block text-xs font-label uppercase tracking-widest text-secondary font-bold ml-1">City</label><input id="city" class="w-full px-6 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-primary transition-all" placeholder="London" type="text"/></div>
+<div class="space-y-2"><label class="block text-xs font-label uppercase tracking-widest text-secondary font-bold ml-1">Pincode</label><input id="pincode" class="w-full px-6 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-primary transition-all" placeholder="SW1A" type="text"/></div>
+</div>
+</div>
+<div class="pt-8 flex justify-end gap-4 border-t border-surface-container">
+<button type="button" onclick="goToStep(2)" class="px-10 py-4 rounded-xl bg-primary text-on-primary font-headline font-bold hover:bg-primary-container transition-all shadow-lg shadow-primary/20">Next Step →</button>
+</div>
+</section>
+
+<!-- STEP 2 -->
+<section class="step-panel space-y-8" id="step-2">
+<div class="flex items-center justify-between">
+<h2 class="text-3xl font-headline font-bold">Clinical History</h2>
+<span class="bg-primary text-on-primary px-4 py-1 rounded-full text-xs font-label tracking-widest font-bold uppercase">Step 2</span>
+</div>
+<div class="space-y-6">
+<p class="text-secondary">Upload your medical report (blood test, health certificate). PDF or image accepted. Max 10MB.</p>
+<div id="upload-zone" class="p-8 rounded-xl border-2 border-dashed border-outline cursor-pointer hover:border-primary hover:bg-primary-fixed/5 transition-all text-center" onclick="document.getElementById('report-file').click()">
+<span class="material-symbols-outlined text-4xl text-secondary mb-3 block">upload_file</span>
+<p class="font-bold text-on-surface">Drag &amp; Drop or Click to Upload</p>
+<p class="text-xs text-secondary mt-1">Medical Report (.pdf, .jpg, .png)</p>
+<input id="report-file" type="file" accept=".pdf,.jpg,.jpeg,.png" class="hidden" onchange="handleFileSelect(this)"/>
+</div>
+<div id="file-preview" class="hidden flex items-center gap-4 p-4 bg-surface-container rounded-xl">
+<span class="material-symbols-outlined text-primary text-3xl">description</span>
+<div id="file-name" class="font-bold text-on-surface"></div>
+<span id="upload-status" class="ml-auto text-xs font-bold text-secondary">Ready to upload</span>
+</div>
+<div id="upload-progress" class="hidden">
+<div class="w-full bg-surface-container-high rounded-full h-2 overflow-hidden">
+<div id="progress-bar" class="h-full bg-primary rounded-full transition-all duration-500" style="width:0%"></div>
+</div>
+</div>
+</div>
+<div class="pt-8 flex justify-between gap-4 border-t border-surface-container">
+<button type="button" onclick="goToStep(1)" class="px-8 py-4 rounded-xl font-headline font-bold text-secondary hover:bg-surface-container transition-all">← Back</button>
+<button type="button" id="upload-btn" onclick="uploadReport()" class="px-10 py-4 rounded-xl bg-primary text-on-primary font-headline font-bold hover:bg-primary-container transition-all shadow-lg shadow-primary/20">Upload &amp; Continue →</button>
+</div>
+</section>
+
+<!-- STEP 3 -->
+<section class="step-panel space-y-8" id="step-3">
+<div class="flex items-center justify-between">
+<h2 class="text-3xl font-headline font-bold">Confirm &amp; Submit</h2>
+<span class="bg-primary text-on-primary px-4 py-1 rounded-full text-xs font-label tracking-widest font-bold uppercase">Final</span>
+</div>
+<div id="summary-card" class="bg-surface-container-low p-6 rounded-2xl space-y-3 text-sm"></div>
+<div class="pt-8 flex justify-between gap-4 border-t border-surface-container">
+<button type="button" onclick="goToStep(2)" class="px-8 py-4 rounded-xl font-headline font-bold text-secondary hover:bg-surface-container transition-all">← Back</button>
+<button type="button" id="final-submit-btn" onclick="submitRegistration()" class="px-10 py-4 rounded-xl bg-primary text-on-primary font-headline font-bold hover:bg-primary-container transition-all shadow-lg shadow-primary/20">
+<span class="material-symbols-outlined mr-2" style="vertical-align:middle">how_to_reg</span> Complete Registration
+</button>
+</div>
+</section>
+
+</form>
+</div>
+
+<!-- Bento Info Cards -->
+<div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="bg-tertiary-container text-on-tertiary p-8 rounded-[2rem] flex flex-col justify-between overflow-hidden relative min-h-[240px]">
+<span class="material-symbols-outlined text-6xl opacity-20 absolute -right-4 -top-4" style="font-variation-settings: 'FILL' 1;">verified</span>
+<h3 class="text-2xl font-bold font-headline leading-tight relative z-10">Verification Process</h3>
+<p class="text-sm opacity-90 leading-relaxed font-body relative z-10">After registration, our clinical panel reviews your reports within 24-48 hours. Once verified, you appear in donor searches.</p>
+<div class="relative z-10 mt-6"><span class="text-xs font-label uppercase tracking-widest font-black">Estimated Review: 36 Hours</span></div>
+</div>
+<div class="bg-surface-container-low p-8 rounded-[2rem] border border-outline-variant/10 flex flex-col justify-center items-center text-center">
+<div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6"><span class="material-symbols-outlined text-primary text-3xl">schedule</span></div>
+<h3 class="text-xl font-headline font-bold mb-2">Pending Admin Verification</h3>
+<p class="text-sm text-secondary font-body px-4">This badge will appear on your profile once Step 3 is completed and reviewed.</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+<footer class="bg-slate-100 w-full py-12 px-6 border-t border-slate-200">
+<div class="max-w-7xl mx-auto text-center text-slate-500 text-sm">© 2024 DonorCircle. The Clinical Editorial.</div>
+</footer>
+
+<script>
+const API = '';
+let currentStep = 1;
+let medicalReportUrl = null;
+let userLat = 0, userLng = 0;
+
+// Get geolocation on load
+if (navigator.geolocation) {
+  navigator.geolocation.getCurrentPosition(p => { userLat = p.coords.latitude; userLng = p.coords.longitude; });
+}
+
+function goToStep(step) {
+  // Validate step 1 before advancing
+  if (step === 2) {
+    if (!document.getElementById('firstName').value || !document.getElementById('email').value || !document.getElementById('password').value) {
+      showBanner('Please fill in First Name, Email, and Password.', 'error'); return;
+    }
+  }
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`step-${step}`).classList.add('active');
+  currentStep = step;
+
+  // Update sidebar progress
+  const pctMap = {1: '0%', 2: '50%', 3: '100%'};
+  document.getElementById('progress-line').style.height = pctMap[step];
+  ['step1','step2','step3'].forEach((id, i) => {
+    const el = document.getElementById(`progress-${id}`);
+    if (el) el.classList.toggle('opacity-40', i + 1 > step);
+  });
+
+  // Populate summary on step 3
+  if (step === 3) {
+    const card = document.getElementById('summary-card');
+    card.innerHTML = `
+      <div class="flex justify-between"><span class="text-secondary">Name</span><span class="font-bold">${document.getElementById('firstName').value} ${document.getElementById('lastName').value}</span></div>
+      <div class="flex justify-between"><span class="text-secondary">Email</span><span class="font-bold">${document.getElementById('email').value}</span></div>
+      <div class="flex justify-between"><span class="text-secondary">Blood Group</span><span class="font-bold text-primary">${document.getElementById('reg-bloodGroup').value}</span></div>
+      <div class="flex justify-between"><span class="text-secondary">City</span><span class="font-bold">${document.getElementById('city').value || '—'}</span></div>
+      <div class="flex justify-between"><span class="text-secondary">Medical Report</span><span class="font-bold">${medicalReportUrl ? '✅ Uploaded' : '⚠️ Skipped'}</span></div>`;
+  }
+}
+
+function handleFileSelect(input) {
+  const file = input.files[0];
+  if (!file) return;
+  document.getElementById('file-preview').classList.remove('hidden');
+  document.getElementById('file-name').textContent = file.name;
+  document.getElementById('upload-status').textContent = 'Ready';
+}
+
+async function uploadReport() {
+  const fileInput = document.getElementById('report-file');
+  if (!fileInput.files[0]) {
+    // Allow skipping
+    showBanner('No file selected — you can upload later from your dashboard.', 'info');
+    goToStep(3); return;
+  }
+  const file = fileInput.files[0];
+  const formData = new FormData();
+  formData.append('report', file);
+
+  document.getElementById('upload-btn').disabled = true;
+  document.getElementById('upload-btn').textContent = 'Uploading...';
+  document.getElementById('upload-progress').classList.remove('hidden');
+  document.getElementById('progress-bar').style.width = '60%';
+
+  try {
+    const r = await fetch(`${API}/api/auth/upload-report`, { method: 'POST', body: formData });
+    const data = await r.json();
+    if (r.ok) {
+      medicalReportUrl = data.url;
+      document.getElementById('upload-status').textContent = '✅ Uploaded';
+      document.getElementById('progress-bar').style.width = '100%';
+      setTimeout(() => goToStep(3), 500);
+    } else {
+      showBanner(data.message || 'Upload failed.', 'error');
+    }
+  } catch { showBanner('Upload failed. Check connection.', 'error'); }
+  document.getElementById('upload-btn').disabled = false;
+  document.getElementById('upload-btn').textContent = 'Upload & Continue →';
+}
+
+async function submitRegistration() {
+  const btn = document.getElementById('final-submit-btn');
+  btn.disabled = true; btn.textContent = 'Submitting...';
+
+  const body = {
+    firstName: document.getElementById('firstName').value,
+    lastName: document.getElementById('lastName').value,
+    email: document.getElementById('email').value,
+    password: document.getElementById('password').value,
+    phone: document.getElementById('phone').value,
+    age: document.getElementById('age').value,
+    gender: document.getElementById('gender').value,
+    bloodGroup: document.getElementById('reg-bloodGroup').value,
+    city: document.getElementById('city').value,
+    pincode: document.getElementById('pincode').value,
+    role: 'donor',
+    medicalReportUrl,
+    latitude: userLat,
+    longitude: userLng,
+  };
+
+  try {
+    const r = await fetch(`${API}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await r.json();
+    if (r.ok) {
+      localStorage.setItem('dc_token', data.token);
+      localStorage.setItem('dc_user', JSON.stringify(data.user));
+      showBanner('✅ Registration successful! Redirecting to dashboard...', 'success');
+      setTimeout(() => window.location.href = 'dashboard.html', 2000);
+    } else {
+      showBanner(`❌ ${data.message}`, 'error');
+    }
+  } catch { showBanner('Registration failed. Please try again.', 'error'); }
+  btn.disabled = false; btn.textContent = 'Complete Registration';
+}
+
+function showBanner(msg, type) {
+  const b = document.getElementById('banner');
+  b.textContent = msg;
+  const colors = { success: ['#d1fae5','#065f46'], error: ['#ffdad6','#93000a'], info: ['#cfe2f9','#526478'] };
+  const [bg, color] = colors[type] || colors.info;
+  b.style.background = bg; b.style.color = color; b.style.display = 'block';
+  setTimeout(() => b.style.display = 'none', 5000);
+}
+</script>
+</body>
+</html>

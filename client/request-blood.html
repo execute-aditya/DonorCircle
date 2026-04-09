@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DonorCircle — Post an Emergency Blood Request</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script id="tailwind-config">
+  tailwind.config = { darkMode:"class", theme:{ extend:{ colors:{ "on-error-container":"#93000a","surface-dim":"#d9dadb","inverse-primary":"#ffb4a9","on-error":"#ffffff","tertiary-container":"#007296","background":"#f8f9fa","on-primary":"#ffffff","on-tertiary":"#ffffff","secondary-container":"#cfe2f9","on-tertiary-container":"#d3eeff","surface-container-low":"#f3f4f5","on-tertiary-fixed-variant":"#004d66","inverse-on-surface":"#f0f1f2","on-background":"#191c1d","secondary-fixed":"#d1e4fb","secondary":"#4e6073","error-container":"#ffdad6","surface":"#f8f9fa","primary":"#9e2016","on-secondary-container":"#526478","surface-tint":"#b02d21","surface-container-high":"#e7e8e9","surface-container":"#edeeef","surface-bright":"#f8f9fa","tertiary-fixed":"#c0e8ff","primary-container":"#c0392b","outline-variant":"#e1bfb9","tertiary":"#005875","on-surface-variant":"#59413d","tertiary-fixed-dim":"#80d0f8","inverse-surface":"#2e3132","on-secondary-fixed":"#091d2e","outline":"#8d706c","surface-container-lowest":"#ffffff","primary-fixed-dim":"#ffb4a9","on-primary-fixed-variant":"#8e130c","on-secondary-fixed-variant":"#36485b","on-primary-fixed":"#410000","error":"#ba1a1a","on-secondary":"#ffffff","surface-container-highest":"#e1e3e4","primary-fixed":"#ffdad5","secondary-fixed-dim":"#b5c8df","on-primary-container":"#ffe5e1","surface-variant":"#e1e3e4","on-surface":"#191c1d","on-tertiary-fixed":"#001e2b" }, borderRadius:{ "DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px" }, fontFamily:{ "headline":["Manrope"],"body":["Inter"],"label":["Inter"] } } } }
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { font-family: 'Inter', sans-serif; }
+  h1, h2, h3 { font-family: 'Manrope', sans-serif; }
+  .glass-header { backdrop-filter: blur(20px); }
+  #alert-banner { display:none; }
+</style>
+</head>
+<body class="bg-surface text-on-surface">
+
+<!-- Alert Banner -->
+<div id="alert-banner" class="fixed top-0 left-0 right-0 z-[100] px-6 py-3 text-center text-sm font-bold"></div>
+
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 bg-slate-50/70 dark:bg-slate-900/80 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto">
+<div class="text-2xl font-black text-red-800 flex items-center gap-2 font-['Manrope'] tracking-tight">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">bloodtype</span> DonorCircle
+</div>
+<nav class="hidden md:flex items-center gap-8 font-['Manrope'] tracking-tight">
+<a class="text-slate-600 hover:text-red-600 transition-colors" href="index.html">Home</a>
+<a class="text-slate-600 hover:text-red-600 transition-colors" href="find-donors.html">Find Donors</a>
+<a class="text-red-700 font-bold border-b-2 border-red-700" href="request-blood.html">Request Blood</a>
+<a class="text-slate-600 hover:text-red-600 transition-colors" href="dashboard.html">Dashboard</a>
+<a class="text-slate-600 hover:text-red-600 transition-colors" href="admin.html">Admin Panel</a>
+</nav>
+<div class="flex items-center gap-3">
+<a href="login.html" class="text-slate-600 hover:text-red-600 transition-colors font-['Manrope'] font-semibold tracking-tight hidden md:inline-block">Login</a>
+<button onclick="window.location.href='register.html'" class="bg-primary text-on-primary px-6 py-2.5 rounded-full font-bold hover:opacity-90 transition-all shadow-md">Register as Donor</button>
+</div>
+</div>
+</header>
+
+<main class="pt-28 pb-20 px-6 max-w-7xl mx-auto">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+<!-- Left Column: The Form -->
+<div class="lg:col-span-7 space-y-8">
+<header class="space-y-2">
+<span class="text-primary font-bold tracking-[0.15em] uppercase text-xs">Clinical Assistance</span>
+<h1 class="text-5xl font-black tracking-tight leading-tight">Post an Emergency Blood Request</h1>
+<p class="text-on-secondary-container max-w-xl text-lg">Your request will be broadcasted to compatible donors within a 15km radius of the selected hospital.</p>
+</header>
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-[0_8px_32px_rgba(0,0,0,0.04)] border border-outline-variant/15">
+<form id="request-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="md:col-span-2 flex flex-col gap-2">
+<label class="text-sm font-bold uppercase tracking-wider text-on-surface-variant/70">Patient Name</label>
+<input id="patientName" class="bg-surface-container-high border-none rounded-lg p-4 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all" placeholder="Full Legal Name" type="text" required/>
+</div>
+<div class="flex flex-col gap-2">
+<label class="text-sm font-bold uppercase tracking-wider text-on-surface-variant/70">Blood Group</label>
+<select id="bloodGroup" class="bg-surface-container-high border-none rounded-lg p-4 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all">
+<option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+</select>
+</div>
+<div class="flex flex-col gap-2">
+<label class="text-sm font-bold uppercase tracking-wider text-on-surface-variant/70">Units Required</label>
+<input id="unitsRequired" class="bg-surface-container-high border-none rounded-lg p-4 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all" placeholder="e.g. 2" type="number" min="1" required/>
+</div>
+<div class="flex flex-col gap-2">
+<label class="text-sm font-bold uppercase tracking-wider text-on-surface-variant/70">Hospital Info</label>
+<input id="hospitalName" class="bg-surface-container-high border-none rounded-lg p-4 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all" placeholder="Hospital Name" type="text" required/>
+</div>
+<div class="flex flex-col gap-2">
+<label class="text-sm font-bold uppercase tracking-wider text-on-surface-variant/70">City</label>
+<input id="city" class="bg-surface-container-high border-none rounded-lg p-4 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all" placeholder="Current City" type="text" required/>
+</div>
+<div class="md:col-span-2 flex flex-col gap-2">
+<label class="text-sm font-bold uppercase tracking-wider text-on-surface-variant/70">Contact Number</label>
+<input id="contact" class="bg-surface-container-high border-none rounded-lg p-4 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all" placeholder="+1 (555) 000-0000" type="tel"/>
+</div>
+<!-- Urgency Toggle -->
+<div class="md:col-span-2 flex items-center justify-between p-4 bg-error-container/30 rounded-xl border border-error/10">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-error">priority_high</span>
+<div><p class="font-bold text-on-error-container">Critical Emergency</p><p class="text-xs text-on-error-container/70 italic">Triggers push notifications to all donors</p></div>
+</div>
+<input id="urgency-toggle" class="w-12 h-6 bg-slate-300 rounded-full appearance-none checked:bg-error transition-all relative cursor-pointer before:content-[''] before:absolute before:w-4 before:h-4 before:bg-white before:rounded-full before:top-1 before:left-1 checked:before:left-7 before:transition-all" type="checkbox"/>
+</div>
+<!-- Interactive Map for hospital location -->
+<div class="md:col-span-2 space-y-3">
+<label class="text-sm font-bold uppercase tracking-wider text-on-surface-variant/70">Pin Hospital Location <span class="font-normal normal-case text-secondary">(click to place pin)</span></label>
+<div class="relative w-full h-72 rounded-xl overflow-hidden border border-outline-variant/15">
+<div id="request-map" style="width:100%;height:100%;z-index:1;"></div>
+<div id="geo-status" class="absolute bottom-4 left-4 z-[1000] bg-surface-container-lowest/90 backdrop-blur px-3 py-1.5 rounded-lg text-xs font-medium border border-outline-variant/10 shadow-sm">Detecting your location...</div>
+</div>
+</div>
+<button id="submit-btn" class="md:col-span-2 bg-primary text-on-primary py-5 rounded-xl font-extrabold text-lg flex items-center justify-center gap-3 hover:scale-[1.01] transition-transform active:scale-95 shadow-xl shadow-primary/20" type="submit">
+<span class="material-symbols-outlined">send</span> Send Alert to Nearby Donors
+</button>
+</form>
+</div>
+</div>
+
+<!-- Right Column: Active Requests Feed -->
+<div class="lg:col-span-5 space-y-8">
+<div class="flex items-end justify-between">
+<h2 class="text-3xl font-black tracking-tight">Active Requests <span class="text-primary italic">Near You</span></h2>
+<span class="text-xs font-bold text-on-secondary-container bg-surface-container px-2 py-1 rounded">Live</span>
+</div>
+<div id="requests-feed" class="space-y-4">
+<div class="flex items-center justify-center py-12 text-secondary"><span class="material-symbols-outlined mr-2 animate-spin">progress_activity</span> Loading nearby requests...</div>
+</div>
+<button onclick="loadNearbyRequests()" class="w-full py-4 border-2 border-dashed border-outline-variant rounded-xl text-on-surface-variant font-bold hover:bg-surface-container transition-all">Refresh Requests</button>
+
+<!-- Contextual Info Card -->
+<div class="bg-tertiary p-6 rounded-2xl text-on-tertiary relative overflow-hidden">
+<span class="material-symbols-outlined absolute -right-4 -bottom-4 text-9xl opacity-10">info</span>
+<h4 class="text-xl font-bold mb-2">Did you know?</h4>
+<p class="text-sm leading-relaxed opacity-90">A single blood donation can save up to three lives. Your quick action in responding to an emergency request can be the difference for a family today.</p>
+</div>
+</div>
+</div>
+</main>
+
+<footer class="bg-slate-100 dark:bg-slate-950 w-full py-12 px-6 border-t border-slate-200 dark:border-slate-800">
+<div class="max-w-7xl mx-auto text-center text-slate-500 text-sm">© 2024 DonorCircle. The Clinical Editorial.</div>
+</footer>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const API = '';
+const socket = io();
+const getToken = () => localStorage.getItem('dc_token');
+const getUser  = () => { try { return JSON.parse(localStorage.getItem('dc_user')); } catch { return null; } };
+
+let userLat = 20.5937, userLng = 78.9629; // Default: India center
+let requestMap, hospitalMarker;
+
+// ── Initialize Leaflet map ────────────────────────────────────────────────
+function initRequestMap() {
+  requestMap = L.map('request-map', { zoomControl: false }).setView([userLat, userLng], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19,
+  }).addTo(requestMap);
+  L.control.zoom({ position: 'bottomright' }).addTo(requestMap);
+
+  // Click to place hospital pin
+  requestMap.on('click', (e) => {
+    userLat = e.latlng.lat;
+    userLng = e.latlng.lng;
+    placeHospitalPin(userLat, userLng);
+    document.getElementById('geo-status').textContent = `📍 Hospital pin placed (${userLat.toFixed(4)}, ${userLng.toFixed(4)})`;
+  });
+}
+
+function placeHospitalPin(lat, lng) {
+  if (hospitalMarker) requestMap.removeLayer(hospitalMarker);
+  const hospitalIcon = L.divIcon({
+    className: '',
+    html: '<div style="background:#9e2016;color:white;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,0.3);border:3px solid white;"><span class="material-symbols-outlined" style="font-size:20px;">local_hospital</span></div>',
+    iconSize: [40, 40],
+    iconAnchor: [20, 20],
+  });
+  hospitalMarker = L.marker([lat, lng], { icon: hospitalIcon }).addTo(requestMap);
+  hospitalMarker.bindPopup('<b>Hospital Location</b><br>Donors within 10km will be alerted.').openPopup();
+}
+
+// ── Get user geolocation ──────────────────────────────────────────────────
+if (navigator.geolocation) {
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      userLat = pos.coords.latitude;
+      userLng = pos.coords.longitude;
+      document.getElementById('geo-status').textContent = `📍 Location detected (${userLat.toFixed(4)}, ${userLng.toFixed(4)})`;
+      if (requestMap) {
+        requestMap.setView([userLat, userLng], 14);
+        placeHospitalPin(userLat, userLng);
+      }
+    },
+    () => {
+      document.getElementById('geo-status').textContent = 'Location access denied — click map to place pin';
+    }
+  );
+}
+
+// ── Socket registration ───────────────────────────────────────────────────
+socket.on('connect', () => {
+  const user = getUser();
+  if (user) socket.emit('register_user', user.id);
+});
+
+// Real-time: new request from another user → refresh feed
+socket.on('new_blood_request', () => { loadNearbyRequests(); });
+
+// ── Load nearby active requests ───────────────────────────────────────────
+async function loadNearbyRequests() {
+  const feed = document.getElementById('requests-feed');
+  try {
+    const r = await fetch(`${API}/api/requests/active`);
+    const data = await r.json();
+    const requests = data.requests || [];
+    if (!requests.length) {
+      feed.innerHTML = '<p class="text-center text-secondary py-8">No active requests near you right now.</p>';
+      return;
+    }
+    feed.innerHTML = requests.slice(0, 5).map(req => {
+      const urgentBadge = req.urgencyLevel === 'critical'
+        ? '<div class="absolute -top-3 -right-3 bg-primary text-on-primary px-4 py-1 rounded-full text-xs font-bold shadow-lg">URGENT</div>'
+        : '<div class="absolute -top-3 -right-3 bg-tertiary text-on-tertiary px-4 py-1 rounded-full text-xs font-bold shadow-lg">ACTIVE</div>';
+      const timeAgo = formatTimeAgo(req.createdAt);
+      return `
+        <div class="group relative bg-surface-container-lowest p-6 rounded-xl shadow-sm border border-outline-variant/10 transition-all hover:border-primary/30">
+          ${urgentBadge}
+          <div class="flex items-start gap-5">
+            <div class="w-16 h-16 bg-red-50 flex flex-col items-center justify-center rounded-xl border border-primary/10">
+              <span class="text-2xl font-black text-primary">${req.bloodGroup}</span>
+              <span class="text-[10px] font-bold text-primary/60 uppercase">Group</span>
+            </div>
+            <div class="flex-1 space-y-1">
+              <h3 class="font-bold text-lg text-on-surface">${req.hospitalName}</h3>
+              <div class="flex items-center gap-4 text-sm text-on-secondary-container">
+                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">location_on</span> ${req.city}</span>
+                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">schedule</span> ${timeAgo}</span>
+              </div>
+              <div class="pt-4 flex items-center justify-between">
+                <span class="text-sm font-medium">Req: <span class="font-bold">${req.unitsRequired} Unit${req.unitsRequired > 1 ? 's' : ''}</span></span>
+                <button onclick="respondToRequest('${req._id}')" class="bg-surface-container-high px-4 py-2 rounded-lg text-sm font-bold hover:bg-primary hover:text-on-primary transition-all">I Can Donate</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  } catch(e) {
+    feed.innerHTML = '<p class="text-center text-secondary py-8">Could not load requests.</p>';
+  }
+}
+
+// ── Respond to a request ──────────────────────────────────────────────────
+async function respondToRequest(requestId) {
+  const token = getToken();
+  if (!token) { showBanner('Please log in or register as a donor first.', 'error'); return; }
+  try {
+    const r = await fetch(`${API}/api/donor/accept/${requestId}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const data = await r.json();
+    showBanner(r.ok ? `✅ ${data.message}` : `❌ ${data.message}`, r.ok ? 'success' : 'error');
+  } catch { showBanner('Connection error.', 'error'); }
+}
+
+// ── Form submit ───────────────────────────────────────────────────────────
+document.getElementById('request-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="material-symbols-outlined animate-spin">progress_activity</span> Sending...';
+
+  const isUrgent = document.getElementById('urgency-toggle').checked;
+  const body = {
+    patientName: document.getElementById('patientName').value,
+    bloodGroup: document.getElementById('bloodGroup').value,
+    unitsRequired: document.getElementById('unitsRequired').value,
+    hospitalName: document.getElementById('hospitalName').value,
+    city: document.getElementById('city').value,
+    contact: document.getElementById('contact').value,
+    urgencyLevel: isUrgent ? 'critical' : 'normal',
+    latitude: userLat,
+    longitude: userLng,
+  };
+
+  try {
+    const token = getToken();
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const r = await fetch(`${API}/api/requests/create`, { method: 'POST', headers, body: JSON.stringify(body) });
+    const data = await r.json();
+    if (r.ok) {
+      showBanner(`✅ Request sent! ${data.matchedDonorCount} donors alerted.`, 'success');
+      document.getElementById('request-form').reset();
+      loadNearbyRequests();
+    } else {
+      showBanner(`❌ ${data.message}`, 'error');
+    }
+  } catch { showBanner('Connection error. Please try again.', 'error'); }
+
+  btn.disabled = false;
+  btn.innerHTML = '<span class="material-symbols-outlined">send</span> Send Alert to Nearby Donors';
+});
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+function showBanner(msg, type) {
+  const b = document.getElementById('alert-banner');
+  b.textContent = msg;
+  b.style.display = 'block';
+  b.style.background = type === 'success' ? '#d1fae5' : '#ffdad6';
+  b.style.color = type === 'success' ? '#065f46' : '#93000a';
+  setTimeout(() => { b.style.display = 'none'; }, 5000);
+}
+function formatTimeAgo(iso) {
+  const diff = Date.now() - new Date(iso).getTime();
+  if (diff < 60000) return 'just now';
+  if (diff < 3600000) return `${Math.floor(diff/60000)} mins ago`;
+  if (diff < 86400000) return `${Math.floor(diff/3600000)} hrs ago`;
+  return `${Math.floor(diff/86400000)} days ago`;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initRequestMap();
+  loadNearbyRequests();
+});
+</script>
+</body>
+</html>

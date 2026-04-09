@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Admin Panel — DonorCircle</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = { darkMode:"class", theme:{ extend:{ colors:{ "on-error-container":"#93000a","surface-dim":"#d9dadb","inverse-primary":"#ffb4a9","on-error":"#ffffff","tertiary-container":"#007296","background":"#f8f9fa","on-primary":"#ffffff","on-tertiary":"#ffffff","secondary-container":"#cfe2f9","on-tertiary-container":"#d3eeff","surface-container-low":"#f3f4f5","on-tertiary-fixed-variant":"#004d66","inverse-on-surface":"#f0f1f2","on-background":"#191c1d","secondary-fixed":"#d1e4fb","secondary":"#4e6073","error-container":"#ffdad6","surface":"#f8f9fa","primary":"#9e2016","on-secondary-container":"#526478","surface-tint":"#b02d21","surface-container-high":"#e7e8e9","surface-container":"#edeeef","surface-bright":"#f8f9fa","tertiary-fixed":"#c0e8ff","primary-container":"#c0392b","outline-variant":"#e1bfb9","tertiary":"#005875","on-surface-variant":"#59413d","tertiary-fixed-dim":"#80d0f8","inverse-surface":"#2e3132","on-secondary-fixed":"#091d2e","outline":"#8d706c","surface-container-lowest":"#ffffff","primary-fixed-dim":"#ffb4a9","on-primary-fixed-variant":"#8e130c","on-secondary-fixed-variant":"#36485b","on-primary-fixed":"#410000","error":"#ba1a1a","on-secondary":"#ffffff","surface-container-highest":"#e1e3e4","primary-fixed":"#ffdad5","secondary-fixed-dim":"#b5c8df","on-primary-container":"#ffe5e1","surface-variant":"#e1e3e4","on-surface":"#191c1d","on-tertiary-fixed":"#001e2b" }, borderRadius:{ "DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px" }, fontFamily:{ "headline":["Manrope"],"body":["Inter"],"label":["Inter"] } } } }
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .editorial-shadow { box-shadow: 0 8px 32px -4px rgba(25, 28, 29, 0.06); }
+  #banner { display:none; position:fixed; top:80px; left:50%; transform:translateX(-50%); z-index:200; padding:12px 24px; border-radius:12px; font-weight:700; font-size:14px; box-shadow:0 4px 16px rgba(0,0,0,0.1); }
+  #login-panel { display:none; }
+</style>
+</head>
+<body class="bg-background text-on-background font-body">
+
+<div id="banner"></div>
+
+<!-- Login Panel (shown when not authenticated) -->
+<div id="login-panel" class="min-h-screen flex items-center justify-center bg-surface-container-low px-6">
+<div class="bg-surface-container-lowest p-12 rounded-[2rem] shadow-xl max-w-md w-full border border-outline-variant/10">
+<div class="text-center mb-8">
+<span class="material-symbols-outlined text-primary text-5xl" style="font-variation-settings: 'FILL' 1;">shield_person</span>
+<h1 class="text-3xl font-black font-headline mt-4">Admin Login</h1>
+<p class="text-secondary mt-2">DonorCircle Operational Control</p>
+</div>
+<div class="space-y-4">
+<input id="admin-email" type="email" placeholder="admin@donorcircle.com" class="w-full px-6 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-primary transition-all"/>
+<input id="admin-password" type="password" placeholder="••••••••" class="w-full px-6 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-primary transition-all"/>
+<button onclick="adminLogin()" class="w-full bg-primary text-on-primary py-4 rounded-xl font-bold text-lg hover:bg-primary-container transition-all">Access Dashboard</button>
+</div>
+</div>
+</div>
+
+<!-- Admin Dashboard (hidden until authenticated) -->
+<div id="admin-dashboard" style="display:none;">
+
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-slate-50/70 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center px-6 py-4 max-w-full">
+<div class="text-2xl font-black text-red-800 flex items-center gap-2 font-['Manrope'] tracking-tight">
+<span class="material-symbols-outlined text-primary">bloodtype</span> DonorCircle
+</div>
+<div class="hidden md:flex items-center gap-8 font-['Manrope'] tracking-tight">
+<a class="text-slate-600 hover:text-red-600" href="index.html">Home</a>
+<a class="text-slate-600 hover:text-red-600" href="find-donors.html">Find Donors</a>
+<a class="text-slate-600 hover:text-red-600" href="request-blood.html">Request Blood</a>
+<a class="text-red-700 font-bold border-b-2 border-red-700" href="admin.html">Admin Panel</a>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-3 pr-4 border-r border-outline-variant/30">
+<div class="text-right"><p id="admin-name" class="text-sm font-bold">Admin</p><p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-label">Chief Administrator</p></div>
+</div>
+<button onclick="adminLogout()" class="flex items-center gap-2 text-slate-600 hover:text-red-600 transition-colors">
+<span class="material-symbols-outlined">logout</span><span class="text-sm font-medium">Logout</span>
+</button>
+</div>
+</div>
+</nav>
+
+<div class="flex pt-[72px] min-h-screen">
+<!-- Sidebar -->
+<aside class="hidden lg:flex flex-col h-[calc(100vh-72px)] w-64 bg-slate-50 border-r border-slate-200 sticky top-[72px] p-4">
+<div class="flex flex-col gap-1 flex-grow">
+<a class="flex items-center gap-3 p-3 bg-red-50 text-red-700 rounded-lg" href="admin.html"><span class="material-symbols-outlined">verified_user</span><span class="font-['Manrope'] font-medium">Pending Verifications</span></a>
+<a class="flex items-center gap-3 p-3 text-slate-600 hover:bg-slate-100 rounded-lg transition-all" href="find-donors.html"><span class="material-symbols-outlined">person_search</span><span class="font-['Manrope'] font-medium">All Donors</span></a>
+<a class="flex items-center gap-3 p-3 text-slate-600 hover:bg-slate-100 rounded-lg transition-all" href="request-blood.html"><span class="material-symbols-outlined">bloodtype</span><span class="font-['Manrope'] font-medium">All Requests</span></a>
+</div>
+<div class="pt-4 border-t border-slate-200"><a class="flex items-center gap-3 p-3 text-slate-600 hover:bg-slate-100 rounded-lg" href="#"><span class="material-symbols-outlined">settings</span><span class="font-['Manrope'] font-medium">Settings</span></a></div>
+</aside>
+
+<!-- Main -->
+<main class="flex-1 p-8 bg-surface-container-low overflow-x-hidden">
+<header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<span class="text-xs font-label uppercase tracking-widest text-primary font-bold mb-2 block">System Administration</span>
+<h1 class="text-4xl font-headline font-black tracking-tight">Operational Oversight</h1>
+<p class="text-on-surface-variant mt-2 max-w-xl">Monitor humanitarian logistics, verify clinical donor data, and manage live requests.</p>
+</div>
+<div class="flex gap-3">
+<button onclick="exportLogs()" class="bg-surface-container-lowest px-6 py-3 rounded-xl font-bold text-on-surface editorial-shadow flex items-center gap-2 hover:bg-surface-container transition-colors"><span class="material-symbols-outlined">download</span> Export Logs</button>
+<button onclick="window.location.href='request-blood.html'" class="bg-primary text-on-primary px-6 py-3 rounded-xl font-bold shadow-lg flex items-center gap-2 hover:bg-primary-container transition-colors"><span class="material-symbols-outlined">add</span> New Emergency</button>
+</div>
+</header>
+
+<!-- Stats -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+<div class="bg-surface-container-lowest p-6 rounded-xl editorial-shadow relative overflow-hidden group">
+<p class="text-xs font-label uppercase tracking-tighter text-on-surface-variant font-bold">Pending Reviews</p>
+<h3 id="st-pending" class="text-4xl font-headline font-extrabold mt-2 text-primary">—</h3>
+<div class="mt-4 flex items-center gap-1 text-xs font-medium text-error"><span class="material-symbols-outlined text-sm">schedule</span> Action Required</div>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-xl editorial-shadow relative overflow-hidden group">
+<p class="text-xs font-label uppercase tracking-tighter text-on-surface-variant font-bold">Verified Donors</p>
+<h3 id="st-verified" class="text-4xl font-headline font-extrabold mt-2 text-tertiary">—</h3>
+<div class="mt-4 flex items-center gap-1 text-xs font-medium text-on-secondary-fixed-variant"><span class="material-symbols-outlined text-sm">verified</span> Active Network</div>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-xl editorial-shadow relative overflow-hidden group">
+<p class="text-xs font-label uppercase tracking-tighter text-on-surface-variant font-bold">Total Requests</p>
+<h3 id="st-total" class="text-4xl font-headline font-extrabold mt-2 text-on-background">—</h3>
+<div id="st-active-label" class="mt-4 flex items-center gap-1 text-xs font-medium text-on-surface-variant"><span class="material-symbols-outlined text-sm">schedule</span> — Active Today</div>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-xl editorial-shadow relative overflow-hidden group">
+<p class="text-xs font-label uppercase tracking-tighter text-on-surface-variant font-bold">Fulfilled Requests</p>
+<h3 id="st-fulfilled" class="text-4xl font-headline font-extrabold mt-2 text-on-background">—</h3>
+<div id="st-rate" class="mt-4 flex items-center gap-1 text-xs font-medium text-on-secondary-fixed-variant"><span class="material-symbols-outlined text-sm">check_circle</span> — Fulfillment Ratio</div>
+</div>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+<div class="xl:col-span-2 space-y-6">
+
+<!-- Pending Verifications Table -->
+<section class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+<div class="p-6 border-b border-surface-container flex justify-between items-center bg-surface-bright">
+<div><h2 class="text-xl font-headline font-bold">Pending Clinical Verifications</h2><p class="text-sm text-on-surface-variant">Review documentation before donor activation.</p></div>
+<span class="bg-error-container text-on-error-container px-3 py-1 rounded-full text-xs font-bold">Action Required</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low"><tr>
+<th class="px-6 py-4 text-xs font-label uppercase tracking-widest text-on-surface-variant">Name</th>
+<th class="px-6 py-4 text-xs font-label uppercase tracking-widest text-on-surface-variant">Blood Group</th>
+<th class="px-6 py-4 text-xs font-label uppercase tracking-widest text-on-surface-variant">Submitted</th>
+<th class="px-6 py-4 text-xs font-label uppercase tracking-widest text-on-surface-variant">Report</th>
+<th class="px-6 py-4 text-xs font-label uppercase tracking-widest text-on-surface-variant text-right">Actions</th>
+</tr></thead>
+<tbody id="pending-tbody" class="divide-y divide-surface-container">
+<tr><td colspan="5" class="px-6 py-8 text-center text-secondary">Loading pending verifications...</td></tr>
+</tbody>
+</table>
+</div>
+<div class="p-4 bg-surface-container-low text-center">
+<button onclick="loadPending()" class="text-xs font-bold uppercase tracking-widest text-on-surface-variant hover:text-primary transition-colors">Refresh List</button>
+</div>
+</section>
+
+<!-- All Donors Table -->
+<section class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+<div class="p-6 border-b border-surface-container flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface-bright">
+<div><h2 class="text-xl font-headline font-bold">Global Donor Registry</h2><p class="text-sm text-on-surface-variant">Comprehensive directory of all registered donors.</p></div>
+<div class="relative w-full md:w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">search</span>
+<input id="donor-search" class="w-full pl-10 pr-4 py-2 bg-surface-container-high border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20" placeholder="Search by name, city..." type="text" oninput="filterDonors(this.value)"/>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low"><tr>
+<th class="px-6 py-4 text-xs font-label uppercase tracking-widest text-on-surface-variant">Donor</th>
+<th class="px-6 py-4 text-xs font-label uppercase tracking-widest text-on-surface-variant">Group</th>
+<th class="px-6 py-4 text-xs font-label uppercase tracking-widest text-on-surface-variant">City</th>
+<th class="px-6 py-4 text-xs font-label uppercase tracking-widest text-on-surface-variant">Status</th>
+<th class="px-6 py-4 text-xs font-label uppercase tracking-widest text-on-surface-variant">Last Active</th>
+</tr></thead>
+<tbody id="donors-tbody" class="divide-y divide-surface-container">
+<tr><td colspan="5" class="px-6 py-8 text-center text-secondary">Loading donor registry...</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+
+<!-- Right Sidebar -->
+<div class="space-y-6">
+<section class="bg-surface-container-lowest p-6 rounded-xl editorial-shadow">
+<h2 class="text-xl font-headline font-bold mb-4">Critical Alerts</h2>
+<div id="critical-alerts" class="space-y-4">
+<p class="text-secondary text-sm">Loading alerts...</p>
+</div>
+</section>
+<section class="bg-surface-container-lowest p-6 rounded-xl editorial-shadow">
+<h2 class="text-xl font-headline font-bold mb-4">Live Insights</h2>
+<div class="relative h-48 rounded-lg overflow-hidden bg-surface-container-high mb-4">
+<div class="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent"></div>
+<div class="p-4 relative">
+<p class="text-xs font-label font-bold text-on-surface-variant uppercase">Global Distribution</p>
+<div class="mt-4 flex flex-col gap-2">
+<div class="w-full bg-surface-container-low rounded-full h-1.5 overflow-hidden"><div class="bg-primary h-full rounded-full" id="bar-na" style="width: 0%"></div></div>
+<div class="flex justify-between text-[10px] font-bold"><span>NORTH AMERICA</span><span id="bar-na-pct">—</span></div>
+<div class="w-full bg-surface-container-low rounded-full h-1.5 overflow-hidden mt-2"><div class="bg-tertiary h-full rounded-full" id="bar-eu" style="width: 0%"></div></div>
+<div class="flex justify-between text-[10px] font-bold"><span>GLOBAL VERIFIED</span><span id="bar-eu-pct">—</span></div>
+</div>
+</div>
+</div>
+<p class="text-xs text-on-surface-variant italic leading-relaxed">System healthy. MongoDB Atlas connected. Real-time sync active.</p>
+</section>
+</div>
+</div>
+</main>
+</div>
+</div> <!-- /admin-dashboard -->
+
+<script>
+const API = '';
+const getToken = () => localStorage.getItem('dc_token');
+const getUser  = () => { try { return JSON.parse(localStorage.getItem('dc_user')); } catch { return null; } };
+
+async function adminLogin() {
+  const email = document.getElementById('admin-email').value;
+  const password = document.getElementById('admin-password').value;
+  if (!email || !password) { showBanner('Enter email and password.', 'error'); return; }
+  try {
+    const r = await fetch(`${API}/api/auth/login`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await r.json();
+    if (r.ok && data.user.role === 'admin') {
+      localStorage.setItem('dc_token', data.token);
+      localStorage.setItem('dc_user', JSON.stringify(data.user));
+      showAdminDashboard(data.user);
+    } else if (r.ok) {
+      showBanner('Access denied. Admin accounts only.', 'error');
+    } else {
+      showBanner(data.message, 'error');
+    }
+  } catch { showBanner('Connection error.', 'error'); }
+}
+
+function showAdminDashboard(user) {
+  document.getElementById('login-panel').style.display = 'none';
+  document.getElementById('admin-dashboard').style.display = 'block';
+  if (user) document.getElementById('admin-name').textContent = `${user.firstName || ''} ${user.lastName || ''}`;
+  loadStats(); loadPending(); loadAllDonors(); loadCriticalAlerts();
+}
+
+function adminLogout() {
+  localStorage.removeItem('dc_token');
+  localStorage.removeItem('dc_user');
+  document.getElementById('admin-dashboard').style.display = 'none';
+  document.getElementById('login-panel').style.display = 'flex';
+}
+
+// ── Stats ──────────────────────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const token = getToken();
+    const r = await fetch(`${API}/api/admin/stats`, { headers: { Authorization: `Bearer ${token}` } });
+    const d = await r.json();
+    document.getElementById('st-pending').textContent = d.pendingVerifications || 0;
+    document.getElementById('st-verified').textContent = d.verifiedDonors || 0;
+    document.getElementById('st-total').textContent = d.totalRequests || 0;
+    document.getElementById('st-fulfilled').textContent = d.fulfilledRequests || 0;
+    document.getElementById('st-active-label').innerHTML = `<span class="material-symbols-outlined text-sm">schedule</span> ${d.activeRequests || 0} Active Today`;
+    const pct = d.totalRequests ? Math.round((d.fulfilledRequests / d.totalRequests) * 100) : 0;
+    document.getElementById('st-rate').innerHTML = `<span class="material-symbols-outlined text-sm">check_circle</span> ${pct}% Fulfillment Ratio`;
+    const verPct = d.verifiedDonors ? Math.min(Math.round((d.verifiedDonors / Math.max(d.verifiedDonors + d.pendingVerifications, 1)) * 100), 100) : 0;
+    document.getElementById('bar-na').style.width = `${Math.min(verPct, 100)}%`;
+    document.getElementById('bar-na-pct').textContent = verPct + '% VERIFIED';
+    document.getElementById('bar-eu').style.width = `${Math.min(pct, 100)}%`;
+    document.getElementById('bar-eu-pct').textContent = pct + '% FULFILLED';
+  } catch(e){ console.error(e); }
+}
+
+// ── Pending verifications ─────────────────────────────────────────────────
+async function loadPending() {
+  const token = getToken();
+  try {
+    const r = await fetch(`${API}/api/admin/pending`, { headers: { Authorization: `Bearer ${token}` } });
+    const data = await r.json();
+    const tbody = document.getElementById('pending-tbody');
+    const pending = data.pending || [];
+    if (!pending.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-8 text-center text-secondary">No pending verifications. ✅</td></tr>';
+      return;
+    }
+    tbody.innerHTML = pending.map(d => `
+      <tr class="hover:bg-surface-container-low/50 transition-colors" id="row-${d._id}">
+        <td class="px-6 py-4"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-xs">${(d.firstName[0]||'')+(d.lastName[0]||'')}</div><span class="font-semibold text-sm">${d.firstName} ${d.lastName}</span></div></td>
+        <td class="px-6 py-4"><span class="bg-primary/5 text-primary px-2 py-1 rounded font-bold text-xs">${d.bloodGroup || '—'}</span></td>
+        <td class="px-6 py-4 text-sm text-on-surface-variant">${new Date(d.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</td>
+        <td class="px-6 py-4">${d.medicalReportUrl ? `<a href="${d.medicalReportUrl}" target="_blank" class="text-tertiary flex items-center gap-1 text-xs font-bold hover:underline"><span class="material-symbols-outlined text-sm">description</span> View Report</a>` : '<span class="text-secondary text-xs">No file</span>'}</td>
+        <td class="px-6 py-4 text-right"><div class="flex justify-end gap-2">
+          <button onclick="rejectDonor('${d._id}')" class="w-8 h-8 rounded-lg border border-outline-variant/30 flex items-center justify-center text-error hover:bg-error/5 transition-colors"><span class="material-symbols-outlined text-base">close</span></button>
+          <button onclick="verifyDonor('${d._id}')" class="w-8 h-8 rounded-lg bg-tertiary text-on-tertiary flex items-center justify-center hover:bg-tertiary-container transition-colors"><span class="material-symbols-outlined text-base">check</span></button>
+        </div></td>
+      </tr>`).join('');
+  } catch(e) { console.error(e); }
+}
+
+async function verifyDonor(id) {
+  const token = getToken();
+  try {
+    const r = await fetch(`${API}/api/admin/verify/${id}`, { method:'PUT', headers:{ Authorization:`Bearer ${token}` } });
+    const d = await r.json();
+    showBanner(d.message, r.ok ? 'success' : 'error');
+    if (r.ok) { document.getElementById(`row-${id}`)?.remove(); loadStats(); }
+  } catch{ showBanner('Error.','error'); }
+}
+
+async function rejectDonor(id) {
+  const reason = prompt('Enter rejection reason (optional):') || '';
+  const token = getToken();
+  try {
+    const r = await fetch(`${API}/api/admin/reject/${id}`, {
+      method:'PUT', headers:{ Authorization:`Bearer ${token}`, 'Content-Type':'application/json' },
+      body: JSON.stringify({ reason })
+    });
+    const d = await r.json();
+    showBanner(d.message, r.ok ? 'success' : 'error');
+    if (r.ok) { document.getElementById(`row-${id}`)?.remove(); loadStats(); }
+  } catch{ showBanner('Error.','error'); }
+}
+
+// ── All donors ────────────────────────────────────────────────────────────
+let allDonors = [];
+async function loadAllDonors(search='') {
+  const token = getToken();
+  try {
+    const params = new URLSearchParams({ limit: 50 });
+    if (search) params.set('search', search);
+    const r = await fetch(`${API}/api/admin/all-donors?${params}`, { headers:{ Authorization:`Bearer ${token}` } });
+    const data = await r.json();
+    allDonors = data.donors || [];
+    renderDonorsTable(allDonors);
+  } catch(e){ console.error(e); }
+}
+
+function renderDonorsTable(donors) {
+  const tbody = document.getElementById('donors-tbody');
+  if (!donors.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-8 text-center text-secondary">No donors found.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = donors.map(d => {
+    const statusDot = d.isAvailable && d.isVerified ? 'bg-on-secondary-fixed-variant' : 'bg-outline';
+    const statusLabel = d.isVerified ? (d.isAvailable ? 'Active' : 'Unavailable') : 'Pending';
+    const lastActive = d.updatedAt ? new Date(d.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+    return `<tr class="hover:bg-surface-container-low/50 transition-colors">
+      <td class="px-6 py-4"><div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-bold text-xs">${(d.firstName[0]||'')+(d.lastName[0]||'')}</div>
+        <div><p class="font-bold text-sm">${d.firstName} ${d.lastName}</p><p class="text-[10px] text-on-surface-variant">${d.email}</p></div>
+      </div></td>
+      <td class="px-6 py-4 font-bold text-primary text-xs">${d.bloodGroup || '—'}</td>
+      <td class="px-6 py-4 text-sm">${d.city || '—'}</td>
+      <td class="px-6 py-4"><span class="flex items-center gap-1.5 text-xs font-semibold"><span class="w-2 h-2 rounded-full ${statusDot}"></span>${statusLabel}</span></td>
+      <td class="px-6 py-4 text-sm text-on-surface-variant">${lastActive}</td>
+    </tr>`;
+  }).join('');
+}
+
+let searchTimer;
+function filterDonors(q) {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => loadAllDonors(q), 400);
+}
+
+// ── Critical alerts from active requests ──────────────────────────────────
+async function loadCriticalAlerts() {
+  try {
+    const r = await fetch(`${API}/api/requests/active`);
+    const data = await r.json();
+    const reqs = (data.requests || []).filter(r => r.urgencyLevel === 'critical');
+    const div = document.getElementById('critical-alerts');
+    if (!reqs.length) { div.innerHTML = '<p class="text-secondary text-sm">No critical alerts.</p>'; return; }
+    div.innerHTML = reqs.slice(0,3).map(r => `
+      <div class="bg-error-container/20 p-4 rounded-xl border-l-4 border-error">
+        <p class="text-xs font-label uppercase tracking-tighter text-error font-bold">Critical Request</p>
+        <p class="text-sm font-semibold text-on-error-container mt-1">${r.bloodGroup} needed — ${r.hospitalName}</p>
+        <p class="text-[10px] text-on-surface-variant mt-2">${r.city} · ${new Date(r.createdAt).toLocaleTimeString()}</p>
+      </div>`).join('');
+  } catch{}
+}
+
+function exportLogs() { showBanner('Export feature: In production, this generates a CSV download via the API.', 'info'); }
+
+function showBanner(msg, type) {
+  const b = document.getElementById('banner');
+  b.textContent = msg;
+  const colors = { success:['#d1fae5','#065f46'], error:['#ffdad6','#93000a'], info:['#cfe2f9','#526478'] };
+  const [bg, color] = colors[type] || colors.info;
+  b.style.background = bg; b.style.color = color; b.style.display = 'block';
+  setTimeout(() => b.style.display = 'none', 4000);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const token = getToken();
+  const user = getUser();
+  if (token && user && user.role === 'admin') {
+    showAdminDashboard(user);
+  } else {
+    document.getElementById('login-panel').style.display = 'flex';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Donor Dashboard — DonorCircle</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;500;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script id="tailwind-config">
+  tailwind.config = { darkMode:"class", theme:{ extend:{ colors:{ "on-error-container":"#93000a","surface-dim":"#d9dadb","inverse-primary":"#ffb4a9","on-error":"#ffffff","tertiary-container":"#007296","background":"#f8f9fa","on-primary":"#ffffff","on-tertiary":"#ffffff","secondary-container":"#cfe2f9","on-tertiary-container":"#d3eeff","surface-container-low":"#f3f4f5","on-tertiary-fixed-variant":"#004d66","inverse-on-surface":"#f0f1f2","on-background":"#191c1d","secondary-fixed":"#d1e4fb","secondary":"#4e6073","error-container":"#ffdad6","surface":"#f8f9fa","primary":"#9e2016","on-secondary-container":"#526478","surface-tint":"#b02d21","surface-container-high":"#e7e8e9","surface-container":"#edeeef","surface-bright":"#f8f9fa","tertiary-fixed":"#c0e8ff","primary-container":"#c0392b","outline-variant":"#e1bfb9","tertiary":"#005875","on-surface-variant":"#59413d","tertiary-fixed-dim":"#80d0f8","inverse-surface":"#2e3132","on-secondary-fixed":"#091d2e","outline":"#8d706c","surface-container-lowest":"#ffffff","primary-fixed-dim":"#ffb4a9","on-primary-fixed-variant":"#8e130c","on-secondary-fixed-variant":"#36485b","on-primary-fixed":"#410000","error":"#ba1a1a","on-secondary":"#ffffff","surface-container-highest":"#e1e3e4","primary-fixed":"#ffdad5","secondary-fixed-dim":"#b5c8df","on-primary-container":"#ffe5e1","surface-variant":"#e1e3e4","on-surface":"#191c1d","on-tertiary-fixed":"#001e2b" }, borderRadius:{ "DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px" }, fontFamily:{ "headline":["Manrope"],"body":["Inter"],"label":["Inter"] } } } }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; }
+  h1, h2, h3, .font-headline { font-family: 'Manrope', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  #notification-popup { display:none; position:fixed; top:90px; right:24px; z-index:9999; }
+  #banner { display:none; position:fixed; top:80px; left:50%; transform:translateX(-50%); z-index:200; padding:12px 24px; border-radius:12px; font-weight:700; font-size:14px; box-shadow:0 4px 16px rgba(0,0,0,0.1); }
+</style>
+</head>
+<body class="bg-background text-on-surface">
+
+<div id="banner"></div>
+
+<!-- Notification Popup -->
+<div id="notification-popup" class="bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant/10 p-5 max-w-sm w-full">
+  <div class="flex items-start gap-3">
+    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+      <span class="material-symbols-outlined text-primary text-lg">bloodtype</span>
+    </div>
+    <div class="flex-1">
+      <p id="notif-title" class="font-bold text-on-surface text-sm"></p>
+      <p id="notif-body" class="text-secondary text-xs mt-1"></p>
+      <div class="flex gap-2 mt-3">
+        <button id="notif-accept-btn" class="bg-primary text-on-primary px-3 py-1.5 rounded-lg text-xs font-bold">Accept</button>
+        <button onclick="document.getElementById('notification-popup').style.display='none'" class="text-secondary px-3 py-1.5 rounded-lg text-xs font-bold border border-outline-variant/30">Dismiss</button>
+      </div>
+    </div>
+    <button onclick="document.getElementById('notification-popup').style.display='none'" class="text-secondary text-lg leading-none">×</button>
+  </div>
+</div>
+
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-slate-50/70 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center px-6 py-4 max-w-full">
+<div class="text-2xl font-black text-red-800 flex items-center gap-2 font-['Manrope'] tracking-tight">
+<span class="material-symbols-outlined text-primary">bloodtype</span> DonorCircle
+</div>
+<div class="hidden md:flex gap-8 items-center">
+<a class="text-slate-600 hover:text-red-600 transition-colors font-['Manrope']" href="index.html">Home</a>
+<a class="text-slate-600 hover:text-red-600 transition-colors font-['Manrope']" href="find-donors.html">Find Donors</a>
+<a class="text-slate-600 hover:text-red-600 transition-colors font-['Manrope']" href="request-blood.html">Request Blood</a>
+<a class="text-red-700 font-bold border-b-2 border-red-700 font-['Manrope']" href="dashboard.html">Dashboard</a>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative group">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer p-2 hover:bg-surface-container-high rounded-full transition-colors" id="notif-bell">notifications</span>
+<span id="notif-dot" class="hidden absolute top-2 right-2 w-2 h-2 bg-primary rounded-full"></span>
+</div>
+<button onclick="logout()" class="bg-primary text-on-primary px-5 py-2.5 rounded-xl font-bold hover:bg-primary-container transition-colors duration-300">Logout</button>
+</div>
+</div>
+</nav>
+
+<div class="flex pt-20 min-h-screen">
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col h-[calc(100vh-80px)] w-72 bg-slate-50 border-r border-slate-200 p-6 sticky top-20 overflow-y-auto">
+<div class="mb-10 text-center">
+<div class="relative inline-block mb-4">
+<div class="w-24 h-24 rounded-full bg-primary-fixed flex items-center justify-center ring-4 ring-white shadow-lg mx-auto text-3xl font-black text-primary" id="sidebar-avatar">—</div>
+<span id="verified-badge" class="hidden absolute bottom-1 right-1 bg-tertiary text-on-tertiary rounded-full p-1 text-[10px] flex items-center gap-0.5 shadow-sm"><span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">verified</span> Verified</span>
+</div>
+<h3 id="sidebar-name" class="text-xl font-bold text-on-surface font-headline tracking-tight">Loading...</h3>
+<div id="sidebar-blood" class="mt-2 inline-flex items-center gap-2 bg-primary-fixed text-on-primary-fixed px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest">Blood Group: —</div>
+</div>
+<nav class="flex-1 space-y-1.5">
+<a class="flex items-center gap-3 px-4 py-3 bg-red-50 text-red-700 rounded-lg" href="dashboard.html"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span><span class="font-['Manrope'] font-medium">Overview</span></a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-100 rounded-lg transition-all" href="find-donors.html"><span class="material-symbols-outlined">person_search</span><span class="font-['Manrope'] font-medium">Nearby Requests</span></a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-100 rounded-lg transition-all" href="#" onclick="loadMyDonations()"><span class="material-symbols-outlined">bloodtype</span><span class="font-['Manrope'] font-medium">My Donations</span></a>
+</nav>
+<div class="mt-auto pt-6 border-t border-slate-200">
+<p class="text-[10px] text-slate-400 px-4 mt-2">© 2024 DonorCircle Editorial</p>
+</div>
+</aside>
+
+<!-- Main Content -->
+<main class="flex-1 bg-surface-container-low p-6 md:p-10">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+<div>
+<h1 class="text-4xl font-black text-on-surface font-headline tracking-tighter">Donor Dashboard</h1>
+<p id="welcome-msg" class="text-on-surface-variant font-body mt-1">Impact measured in lives saved.</p>
+</div>
+<div class="flex items-center gap-4 bg-surface-container-lowest p-2 rounded-2xl shadow-sm border border-outline-variant/10">
+<span class="text-sm font-bold px-4 text-on-surface-variant">Active for Donation</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input id="availability-toggle" type="checkbox" class="sr-only peer" onchange="toggleAvailability(this.checked)"/>
+<div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+
+<!-- Stats Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+<div class="bg-primary text-on-primary p-6 rounded-[2rem] shadow-xl relative overflow-hidden flex flex-col justify-between h-48 md:col-span-1">
+<span class="material-symbols-outlined opacity-20 text-6xl absolute -right-2 -top-2">volunteer_activism</span>
+<span class="label-md uppercase tracking-widest text-[10px] font-bold opacity-80">Total Donations</span>
+<h2 id="stat-donations" class="text-5xl font-black font-headline">—</h2>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-[2rem] shadow-sm flex flex-col justify-between h-48 md:col-span-1 border border-outline-variant/10">
+<span class="material-symbols-outlined text-tertiary text-4xl">diversity_3</span>
+<div><span class="label-md uppercase tracking-widest text-[10px] font-bold text-on-surface-variant">Lives Impacted</span><h2 id="stat-lives" class="text-4xl font-black text-on-surface font-headline">—</h2></div>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-[2rem] shadow-sm flex flex-col justify-between h-48 md:col-span-2 relative overflow-hidden border border-outline-variant/10">
+<div class="relative z-10">
+<span class="label-md uppercase tracking-widest text-[10px] font-bold text-on-surface-variant">Next Eligibility</span>
+<h2 id="stat-eligibility" class="text-3xl font-black text-primary font-headline mt-2">—</h2>
+<p class="text-sm text-on-surface-variant mt-1 font-body">Maintain hydration and clinical rest.</p>
+</div>
+<div class="absolute right-0 bottom-0 opacity-10"><span class="material-symbols-outlined text-[120px]">event_available</span></div>
+</div>
+</div>
+
+<!-- Map + Active Alerts -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<div class="lg:col-span-2 space-y-6">
+<div class="flex items-center justify-between">
+<h2 class="text-2xl font-bold font-headline tracking-tight flex items-center gap-2"><span class="material-symbols-outlined text-primary">map</span> Nearby Urgent Requests</h2>
+<button onclick="loadNearbyRequests()" class="text-primary font-bold text-sm hover:underline">Refresh</button>
+</div>
+<div class="rounded-[2.5rem] h-[500px] relative overflow-hidden border-4 border-surface-container-lowest shadow-inner">
+<div id="donor-map" style="width:100%;height:100%;z-index:1;border-radius:2.5rem;"></div>
+</div>
+</div>
+
+<!-- Active Alerts -->
+<div class="space-y-6">
+<h2 class="text-2xl font-bold font-headline tracking-tight">Active Alerts</h2>
+<div id="active-alerts" class="space-y-4">
+<div class="flex items-center justify-center py-8 text-secondary"><span class="material-symbols-outlined animate-spin mr-2">progress_activity</span> Loading...</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+<footer class="bg-slate-100 w-full py-12 px-6 border-t border-slate-200">
+<div class="max-w-7xl mx-auto text-center text-slate-500 text-sm">© 2024 DonorCircle. The Clinical Editorial.</div>
+</footer>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const API = '';
+const socket = io();
+
+const getToken = () => localStorage.getItem('dc_token');
+const getUser  = () => { try { return JSON.parse(localStorage.getItem('dc_user')); } catch { return null; } };
+
+function logout() {
+  localStorage.removeItem('dc_token');
+  localStorage.removeItem('dc_user');
+  window.location.href = 'index.html';
+}
+
+// ── Load profile ──────────────────────────────────────────────────────────
+async function loadProfile() {
+  const token = getToken();
+  if (!token) { window.location.href = 'register.html'; return; }
+
+  try {
+    const r = await fetch(`${API}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+    if (r.status === 401) { logout(); return; }
+    const data = await r.json();
+    const user = data.user;
+    localStorage.setItem('dc_user', JSON.stringify({ id: user._id, firstName: user.firstName, role: user.role }));
+
+    // Redirect admin users to admin panel — this is the donor dashboard
+    if (user.role === 'admin') {
+      window.location.href = 'admin.html';
+      return;
+    }
+
+    document.getElementById('sidebar-name').textContent = `${user.firstName} ${user.lastName}`;
+    document.getElementById('sidebar-blood').textContent = `Blood Group: ${user.bloodGroup || '—'}`;
+    document.getElementById('sidebar-avatar').textContent = `${(user.firstName||'')[0]}${(user.lastName||'')[0]}`;
+    document.getElementById('welcome-msg').textContent = `Welcome back, ${user.firstName}. Impact measured in lives saved.`;
+    document.getElementById('stat-donations').textContent = user.totalDonations || 0;
+    document.getElementById('stat-lives').textContent = user.livesImpacted || 0;
+    document.getElementById('availability-toggle').checked = user.isAvailable !== false;
+
+    if (user.isVerified) document.getElementById('verified-badge').classList.remove('hidden');
+
+    // Eligibility: Only show "Eligible Now" if admin has verified the donor
+    let eligibilityText;
+    if (!user.isVerified) {
+      eligibilityText = 'Pending Verification';
+    } else if (user.lastDonationDate) {
+      const nextEligible = new Date(new Date(user.lastDonationDate).getTime() + 56 * 24 * 3600 * 1000);
+      eligibilityText = nextEligible > new Date()
+        ? nextEligible.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })
+        : 'Eligible Now';
+    } else {
+      eligibilityText = 'Eligible Now';
+    }
+    document.getElementById('stat-eligibility').textContent = eligibilityText;
+  } catch(e) { console.error(e); }
+}
+
+// ── Toggle availability ───────────────────────────────────────────────────
+async function toggleAvailability(checked) {
+  const token = getToken();
+  if (!token) return;
+  try {
+    const r = await fetch(`${API}/api/donor/toggle-availability`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const data = await r.json();
+    showBanner(data.message, 'success');
+  } catch{}
+}
+
+// ── Leaflet map globals ───────────────────────────────────────────────────
+let donorMap, donorSelfMarker;
+const requestMarkers = [];
+let donorLat = 20.5937, donorLng = 78.9629;
+
+function initDonorMap() {
+  donorMap = L.map('donor-map', { zoomControl: true }).setView([donorLat, donorLng], 13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19,
+  }).addTo(donorMap);
+
+  // Detect geolocation
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition((pos) => {
+      donorLat = pos.coords.latitude;
+      donorLng = pos.coords.longitude;
+      donorMap.setView([donorLat, donorLng], 14);
+      if (donorSelfMarker) donorMap.removeLayer(donorSelfMarker);
+      donorSelfMarker = L.circleMarker([donorLat, donorLng], {
+        radius: 10, fillColor: '#005875', fillOpacity: 0.9, color: '#fff', weight: 3,
+      }).addTo(donorMap).bindPopup('<b>Your Location</b>');
+    });
+  }
+}
+
+// ── Load nearby requests ──────────────────────────────────────────────────
+async function loadNearbyRequests() {
+  const token = getToken();
+  if (!token) return;
+  try {
+    const r = await fetch(`${API}/api/donor/nearby-requests`, { headers: { Authorization: `Bearer ${token}` } });
+    const data = await r.json();
+    const requests = data.requests || [];
+    const alertsDiv = document.getElementById('active-alerts');
+
+    if (!requests.length) {
+      alertsDiv.innerHTML = '<p class="text-secondary text-sm">No active requests near you.</p>';
+      return;
+    }
+
+    alertsDiv.innerHTML = requests.slice(0, 4).map(req => `
+      <div class="bg-surface-container-lowest p-5 rounded-3xl shadow-sm border border-outline-variant/10 hover:shadow-md transition-shadow">
+        <div class="flex justify-between items-start mb-3">
+          <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest ${req.urgencyLevel === 'critical' ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-tertiary'}">${req.urgencyLevel === 'critical' ? 'Urgent' : 'Active'}</span>
+          <span class="text-[10px] text-slate-400 font-medium">${req.distanceKm || '?'} km away</span>
+        </div>
+        <h4 class="font-bold text-lg font-headline">${req.hospitalName}</h4>
+        <p class="text-xs text-on-surface-variant font-body mt-1">Requires ${req.unitsRequired} unit(s) of ${req.bloodGroup}</p>
+        <div class="mt-4 pt-4 border-t border-slate-50 flex items-center justify-between">
+          <div class="flex flex-col"><span class="text-[10px] text-slate-400 uppercase">City</span><span class="text-sm font-bold">${req.city}</span></div>
+          <button onclick="acceptRequest('${req._id}')" class="bg-primary text-on-primary px-4 py-2 rounded-xl text-xs font-bold hover:bg-primary-container transition-colors">Accept Request</button>
+        </div>
+      </div>`).join('');
+
+    // ── Place Leaflet markers on real map ──────────────────────────────────
+    requestMarkers.forEach(m => donorMap.removeLayer(m));
+    requestMarkers.length = 0;
+
+    requests.forEach(req => {
+      if (!req.location || !req.location.coordinates) return;
+      const [lng, lat] = req.location.coordinates;
+      if (!lat && !lng) return;
+
+      const isUrgent = req.urgencyLevel === 'critical';
+      const markerColor = isUrgent ? '#9e2016' : '#005875';
+      const icon = L.divIcon({
+        className: '',
+        html: `<div style="background:${markerColor};color:white;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;box-shadow:0 4px 12px rgba(0,0,0,0.3);border:3px solid white;font-family:Manrope;">${req.bloodGroup}</div>`,
+        iconSize: [36, 36],
+        iconAnchor: [18, 18],
+      });
+      const marker = L.marker([lat, lng], { icon }).addTo(donorMap);
+      marker.bindPopup(`<b>${req.hospitalName}</b><br>${req.city}<br>${req.bloodGroup} · ${req.unitsRequired} unit(s)<br><span style="color:${markerColor};font-weight:700;">${isUrgent ? 'URGENT' : 'Active'}</span>`);
+      requestMarkers.push(marker);
+    });
+
+    // Fit bounds if markers exist
+    if (requestMarkers.length) {
+      const allLatLngs = requestMarkers.map(m => m.getLatLng());
+      if (donorSelfMarker) allLatLngs.push(donorSelfMarker.getLatLng());
+      donorMap.fitBounds(L.latLngBounds(allLatLngs).pad(0.3));
+    }
+  } catch(e) { console.error(e); }
+}
+
+// ── Accept request ────────────────────────────────────────────────────────
+async function acceptRequest(requestId) {
+  const token = getToken();
+  if (!token) { showBanner('Please log in first.', 'error'); return; }
+  try {
+    const r = await fetch(`${API}/api/donor/accept/${requestId}`, {
+      method: 'POST', headers: { Authorization: `Bearer ${token}` }
+    });
+    const data = await r.json();
+    showBanner(r.ok ? `✅ ${data.message}` : `❌ ${data.message}`, r.ok ? 'success' : 'error');
+    if (r.ok) loadNearbyRequests();
+  } catch { showBanner('Error. Try again.', 'error'); }
+}
+
+// ── Socket.io ─────────────────────────────────────────────────────────────
+socket.on('connect', () => {
+  const user = getUser();
+  if (user) socket.emit('register_user', user.id);
+});
+
+let pendingRequestId = null;
+socket.on('new_blood_request', (data) => {
+  pendingRequestId = data.requestId;
+  const popup = document.getElementById('notification-popup');
+  document.getElementById('notif-title').textContent = `🩸 ${data.bloodGroup} Needed — ${data.urgencyLevel?.toUpperCase()}`;
+  document.getElementById('notif-body').textContent = `${data.hospitalName} · ${data.distanceKm} km away · ${data.unitsRequired} unit(s)`;
+  document.getElementById('notif-dot').classList.remove('hidden');
+  popup.style.display = 'block';
+  document.getElementById('notif-accept-btn').onclick = () => {
+    acceptRequest(pendingRequestId);
+    popup.style.display = 'none';
+  };
+});
+
+function showBanner(msg, type) {
+  const b = document.getElementById('banner');
+  b.textContent = msg;
+  const colors = { success: ['#d1fae5','#065f46'], error: ['#ffdad6','#93000a'], info: ['#cfe2f9','#526478'] };
+  const [bg, color] = colors[type] || colors.info;
+  b.style.background = bg; b.style.color = color; b.style.display = 'block';
+  setTimeout(() => b.style.display = 'none', 4000);
+}
+
+window.addEventListener('DOMContentLoaded', () => { initDonorMap(); loadProfile(); loadNearbyRequests(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DonorCircle | Every Second Counts</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-error-container": "#93000a","surface-dim": "#d9dadb","inverse-primary": "#ffb4a9","on-error": "#ffffff","tertiary-container": "#007296","background": "#f8f9fa","on-primary": "#ffffff","on-tertiary": "#ffffff","secondary-container": "#cfe2f9","on-tertiary-container": "#d3eeff","surface-container-low": "#f3f4f5","on-tertiary-fixed-variant": "#004d66","inverse-on-surface": "#f0f1f2","on-background": "#191c1d","secondary-fixed": "#d1e4fb","secondary": "#4e6073","error-container": "#ffdad6","surface": "#f8f9fa","primary": "#9e2016","on-secondary-container": "#526478","surface-tint": "#b02d21","surface-container-high": "#e7e8e9","surface-container": "#edeeef","surface-bright": "#f8f9fa","tertiary-fixed": "#c0e8ff","primary-container": "#c0392b","outline-variant": "#e1bfb9","tertiary": "#005875","on-surface-variant": "#59413d","tertiary-fixed-dim": "#80d0f8","inverse-surface": "#2e3132","on-secondary-fixed": "#091d2e","outline": "#8d706c","surface-container-lowest": "#ffffff","primary-fixed-dim": "#ffb4a9","on-primary-fixed-variant": "#8e130c","on-secondary-fixed-variant": "#36485b","on-primary-fixed": "#410000","error": "#ba1a1a","on-secondary": "#ffffff","surface-container-highest": "#e1e3e4","primary-fixed": "#ffdad5","secondary-fixed-dim": "#b5c8df","on-primary-container": "#ffe5e1","surface-variant": "#e1e3e4","on-surface": "#191c1d","on-tertiary-fixed": "#001e2b"
+        },
+        "borderRadius": {"DEFAULT": "0.25rem","lg": "0.5rem","xl": "1.5rem","full": "9999px"},
+        "fontFamily": {"headline": ["Manrope"],"body": ["Inter"],"label": ["Inter"]}
+      }
+    }
+  }
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .editorial-gradient { background: linear-gradient(135deg, #9e2016 0%, #c0392b 100%); }
+  .frosted-glass { background: rgba(248, 249, 250, 0.7); backdrop-filter: blur(20px); }
+  #toast-container { position: fixed; top: 90px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 12px; }
+  .toast { padding: 16px 20px; border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.12); display: flex; align-items: flex-start; gap: 12px; max-width: 380px; animation: slideIn 0.3s ease; }
+  .toast-urgent { background: #fff; border-left: 4px solid #9e2016; }
+  .toast-info { background: #fff; border-left: 4px solid #005875; }
+  @keyframes slideIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+</style>
+</head>
+<body class="bg-background text-on-surface font-body selection:bg-primary-fixed-dim selection:text-on-primary-fixed">
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-slate-50/70 dark:bg-slate-900/80 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto">
+<div class="text-2xl font-black text-red-800 dark:text-red-600 flex items-center gap-2 font-headline tracking-tight">
+<span class="material-symbols-outlined text-3xl" data-icon="bloodtype">bloodtype</span> DonorCircle
+</div>
+<div class="hidden md:flex gap-8 items-center font-headline tracking-tight">
+<a class="text-red-700 dark:text-red-500 font-bold border-b-2 border-red-700" href="index.html">Home</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-red-600 transition-colors" href="find-donors.html">Find Donors</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-red-600 transition-colors" href="request-blood.html">Request Blood</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-red-600 transition-colors" href="dashboard.html">Dashboard</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-red-600 transition-colors" href="admin.html">Admin Panel</a>
+</div>
+<div class="flex items-center gap-3">
+<a href="login.html" class="text-slate-600 hover:text-red-600 transition-colors font-headline font-semibold tracking-tight hidden md:inline-block">Login</a>
+<button id="nav-cta-btn" class="bg-primary text-on-primary px-6 py-2.5 rounded-xl font-semibold hover:bg-primary-container transition-all shadow-sm" onclick="window.location.href='register.html'">Register as Donor</button>
+<span class="material-symbols-outlined text-slate-600 cursor-pointer md:hidden" data-icon="menu">menu</span>
+</div>
+</div>
+</nav>
+
+<main class="pt-20">
+<!-- Hero Section -->
+<section class="relative min-h-[870px] flex items-center px-6 overflow-hidden">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover opacity-10" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZrEDbUK37f1SagCreV2OW8F_Szffblbc90qHCXMexTtDgw7KF5RouAxsLmUEujqz1eo1okvzJZaCsseywwmeQpKVWSrW29fuTgok7r9MOMP8kyHhGbebbVbOkXJVnFrydItOcfAsSUWneFMM2WxhdJLhGwMF94WF86pibYwBcA-ZYmV4EmfV5XZ-auT1TJL89mEi0GJlpMsl9alkLl-EhG_DE79VRFIUmnGjKN_soe7tuDe8FuucbrllYpppdGEEnJLZ1oG5UoErp" alt="Medical laboratory"/>
+<div class="absolute inset-0 bg-gradient-to-tr from-surface via-surface/80 to-transparent"></div>
+</div>
+<div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center relative z-10">
+<div class="space-y-8">
+<div class="inline-flex items-center gap-2 bg-primary-fixed px-4 py-2 rounded-full text-primary font-bold text-sm tracking-widest uppercase">
+<span class="material-symbols-outlined text-xl animate-pulse" style="font-variation-settings: 'FILL' 1;">water_drop</span>
+<span id="hero-live-count">Live: loading...</span>
+</div>
+<h1 class="text-6xl md:text-8xl font-black font-headline text-on-surface leading-[0.9] tracking-tighter">Every Second <br/><span class="text-primary">Counts.</span></h1>
+<p class="text-xl text-secondary max-w-lg leading-relaxed">Find a donor near you with our real-time clinical matching system. Connecting humanity through the pulse of life-saving medical intervention.</p>
+<div class="flex flex-wrap gap-4">
+<button onclick="window.location.href='request-blood.html'" class="bg-primary text-on-primary px-8 py-4 rounded-xl text-lg font-bold shadow-lg hover:scale-[1.02] transition-transform flex items-center gap-2">I Need Blood <span class="material-symbols-outlined">emergency</span></button>
+<button onclick="window.location.href='register.html'" class="border-2 border-outline-variant text-primary px-8 py-4 rounded-xl text-lg font-bold hover:bg-primary-fixed-dim transition-colors">Become a Donor</button>
+</div>
+</div>
+<div class="relative hidden md:block">
+<div class="absolute -top-12 -right-12 w-64 h-64 bg-primary-container/10 rounded-full blur-3xl"></div>
+<div class="bg-surface-container-lowest p-8 rounded-[2rem] shadow-xl relative z-10 border border-outline-variant/10">
+<div class="flex items-center justify-between mb-8">
+<h3 class="font-headline font-bold text-xl">Recent Matches</h3>
+<span class="bg-tertiary-container text-on-tertiary text-xs px-3 py-1 rounded-full">LIVE MAP</span>
+</div>
+<div id="recent-matches" class="space-y-6">
+<div class="flex items-center gap-4 p-4 rounded-xl bg-surface-container-low">
+<div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold">O-</div>
+<div><p class="font-bold">Match Found in London</p><p class="text-sm text-secondary">A+ blood delivered in 14 mins</p></div>
+</div>
+<div class="flex items-center gap-4 p-4 rounded-xl bg-surface-container-low opacity-75">
+<div class="w-12 h-12 rounded-full bg-tertiary-fixed flex items-center justify-center text-tertiary font-bold">AB+</div>
+<div><p class="font-bold">Urgent Request: Paris</p><p class="text-sm text-secondary">3 Donors responding now</p></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Stats Bar -->
+<section class="bg-on-surface text-surface py-16">
+<div class="max-w-7xl mx-auto px-6">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+<div class="text-center space-y-2"><p id="stat-donors" class="text-4xl md:text-5xl font-black font-headline text-primary-fixed-dim">—</p><p class="text-sm uppercase tracking-widest text-secondary-fixed-dim">Total Donors</p></div>
+<div class="text-center space-y-2"><p class="text-4xl md:text-5xl font-black font-headline text-primary-fixed-dim">120K</p><p class="text-sm uppercase tracking-widest text-secondary-fixed-dim">Lives Saved</p></div>
+<div class="text-center space-y-2"><p class="text-4xl md:text-5xl font-black font-headline text-primary-fixed-dim">380+</p><p class="text-sm uppercase tracking-widest text-secondary-fixed-dim">Cities Covered</p></div>
+<div class="text-center space-y-2"><p id="stat-fulfilled" class="text-4xl md:text-5xl font-black font-headline text-primary-fixed-dim">—</p><p class="text-sm uppercase tracking-widest text-secondary-fixed-dim">Requests Fulfilled</p></div>
+</div>
+</div>
+</section>
+
+<!-- How It Works -->
+<section class="py-24 px-6 bg-surface">
+<div class="max-w-7xl mx-auto">
+<div class="mb-16"><h2 class="text-4xl font-black font-headline mb-4">Grace in Motion</h2><p class="text-secondary text-lg max-w-xl">How DonorCircle streamlines the life-saving process through clinical editorial precision.</p></div>
+<div class="grid md:grid-cols-3 gap-12 relative">
+<div class="space-y-6 group"><div class="w-16 h-16 rounded-2xl bg-surface-container-high flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-all duration-300"><span class="material-symbols-outlined text-3xl">post_add</span></div><h3 class="text-2xl font-bold font-headline">Post Request</h3><p class="text-secondary leading-relaxed">Enter recipient details, blood type, and hospital location into our secure portal within seconds.</p><div class="hidden md:block absolute top-8 left-[25%] w-[15%] border-t-2 border-dashed border-outline-variant"></div></div>
+<div class="space-y-6 group"><div class="w-16 h-16 rounded-2xl bg-surface-container-high flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-all duration-300"><span class="material-symbols-outlined text-3xl">person_search</span></div><h3 class="text-2xl font-bold font-headline">Find Nearby Donors</h3><p class="text-secondary leading-relaxed">Our clinical matching engine alerts verified donors within a 5-mile radius immediately via high-priority push.</p><div class="hidden md:block absolute top-8 left-[58%] w-[15%] border-t-2 border-dashed border-outline-variant"></div></div>
+<div class="space-y-6 group"><div class="w-16 h-16 rounded-2xl bg-surface-container-high flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-all duration-300"><span class="material-symbols-outlined text-3xl">volunteer_activism</span></div><h3 class="text-2xl font-bold font-headline">Donor Responds</h3><p class="text-secondary leading-relaxed">A donor accepts, coordinates via encrypted chat, and arrives at the medical facility to provide the gift of life.</p></div>
+</div>
+</div>
+</section>
+
+<!-- Blood Type Compatibility Section -->
+<section class="py-24 bg-surface-container-low px-6">
+<div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
+<div class="space-y-8">
+<h2 class="text-4xl font-black font-headline">The Matrix of Giving</h2>
+<p class="text-secondary text-lg">Understanding compatibility is critical for successful transfusion interventions.</p>
+<div class="grid grid-cols-4 gap-4">
+<div class="aspect-square rounded-2xl bg-surface-container-lowest border border-outline-variant/15 flex flex-col items-center justify-center p-4"><span class="text-primary font-black text-2xl">A+</span><span class="text-[10px] text-secondary uppercase font-bold mt-2">Can Donate to A+, AB+</span></div>
+<div class="aspect-square rounded-2xl bg-surface-container-lowest border border-outline-variant/15 flex flex-col items-center justify-center p-4"><span class="text-primary font-black text-2xl">O-</span><span class="text-[10px] text-secondary uppercase font-bold mt-2 text-center">Universal Donor</span></div>
+<div class="aspect-square rounded-2xl bg-surface-container-lowest border border-outline-variant/15 flex flex-col items-center justify-center p-4"><span class="text-primary font-black text-2xl">B+</span><span class="text-[10px] text-secondary uppercase font-bold mt-2">Can Donate to B+, AB+</span></div>
+<div class="aspect-square rounded-2xl bg-surface-container-lowest border border-outline-variant/15 flex flex-col items-center justify-center p-4"><span class="text-primary font-black text-2xl">AB-</span><span class="text-[10px] text-secondary uppercase font-bold mt-2">Can Donate to AB+, AB-</span></div>
+<div class="aspect-square rounded-2xl bg-surface-container-lowest border border-outline-variant/15 flex flex-col items-center justify-center p-4"><span class="text-primary font-black text-2xl">A-</span><span class="text-[10px] text-secondary uppercase font-bold mt-2">Can Donate to A±, AB±</span></div>
+<div class="aspect-square rounded-2xl bg-surface-container-lowest border border-outline-variant/15 flex flex-col items-center justify-center p-4"><span class="text-primary font-black text-2xl">O+</span><span class="text-[10px] text-secondary uppercase font-bold mt-2">Can Donate to O+, A+, B+, AB+</span></div>
+<div class="aspect-square rounded-2xl bg-surface-container-lowest border border-outline-variant/15 flex flex-col items-center justify-center p-4"><span class="text-primary font-black text-2xl">B-</span><span class="text-[10px] text-secondary uppercase font-bold mt-2">Can Donate to B±, AB±</span></div>
+<div class="aspect-square rounded-2xl bg-surface-container-lowest border border-outline-variant/15 flex flex-col items-center justify-center p-4"><span class="text-primary font-black text-2xl">AB+</span><span class="text-[10px] text-secondary uppercase font-bold mt-2 text-center">Universal Recipient</span></div>
+</div>
+</div>
+<div class="relative rounded-3xl overflow-hidden shadow-2xl h-[500px]">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQeRlKgtx4FWsxqVAiWe2pi2FnjJ3qcR8hrToNVPfKd8OESjMDMricHu0qJ1vFNt-xh0kBQbShlPMMtbyMf3BPtF_gtoLYISRO3OgfUbJdvc9ndzsLJ9aGVmra8wx3dXY0K31fqtDJp5H5eLPw2DEEhmlHM1G1eP78kg4AIW1mMxYmCuSKuuY-dbypJhcZZPmdPtkngpo7V-N7-tdHhDS8uQw5ozVPm3LPbLsX_KkZ7wuSqwl_1wAf1p-64vDUKbpOanWV5y78wAVM" alt="Blood drop"/>
+<div class="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-on-surface to-transparent"><p class="text-surface font-headline font-bold text-2xl">Your Type is Someone's Solution</p><p class="text-surface/70 mt-2">Over 38,000 blood donations are needed daily.</p></div>
+</div>
+</div>
+</section>
+
+<!-- Testimonials -->
+<section class="py-24 px-6">
+<div class="max-w-7xl mx-auto">
+<div class="text-center mb-16"><h2 class="text-4xl font-black font-headline mb-4">Stories of Grace</h2><p class="text-secondary max-w-lg mx-auto">Real impacts from the DonorCircle community across the globe.</p></div>
+<div class="grid md:grid-cols-3 gap-8">
+<div class="bg-surface-container-lowest p-8 rounded-3xl border border-outline-variant/10 shadow-sm hover:shadow-md transition-shadow"><div class="flex items-center gap-4 mb-6"><img class="w-14 h-14 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpdPpgYzSmdbbkBws7XmtNuf7rCC5GeGmpyNHexERSze14qksJFUcHaVjMgKlodAAy7Eh5CQZ9CwuZmB5r3Wn8U_2YVjD5Zkb7DL5zxx2u5rpvmoMnoFmW3Lal9lr0KnUMmp134LRpBuDHacdC1MoTx1mKrykWFZudx24KVZcLs_zDUH4ff0hUfCmPTp5NO50zliRsHCgiwzcne8rkx2D_MMWuvM1cZQRpF4N7HohPOAGiNKO70fKxZvPI0hZVrAUgKzIiW3aZKzaS" alt="Sarah"/><div><h4 class="font-bold">Sarah Jenkins</h4><p class="text-xs text-secondary font-bold uppercase tracking-widest">London, UK</p></div></div><p class="text-on-surface-variant italic leading-relaxed">"When my father needed O-negative blood, DonorCircle found a match in under 12 minutes. The grace of that stranger saved his life."</p></div>
+<div class="bg-surface-container-lowest p-8 rounded-3xl border border-outline-variant/10 shadow-sm hover:shadow-md transition-shadow"><div class="flex items-center gap-4 mb-6"><img class="w-14 h-14 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSOtFVbqWyHc6g-FvnPl_30msXs9dk-xhqIce1zFSEE3FcoKK6c0cNWaGWzb3ui8BdjAuxoSYxPOrJdsTeNJ4VLRaij-fDrU_WvtLFyQeXVkcHBIZffMvSY6lCLgdC6HiQZY_i9fxA_7hr8ZjTQoE1lK2KZ73V6bcxajSRbCKOdQn4TmmDfuEC4ofJ9MVrpHdQkyMjgLLzHpz4JBldoc8ZT2Xx2eYU91k91Gcrdh6pbpML7jDAw5cFza_0bi1YnKvmzc3RP3x5iB_7" alt="David"/><div><h4 class="font-bold">David Chen</h4><p class="text-xs text-secondary font-bold uppercase tracking-widest">Singapore</p></div></div><p class="text-on-surface-variant italic leading-relaxed">"Being a donor on this platform is effortless. The technical precision means I only go when I'm truly needed."</p></div>
+<div class="bg-surface-container-lowest p-8 rounded-3xl border border-outline-variant/10 shadow-sm hover:shadow-md transition-shadow"><div class="flex items-center gap-4 mb-6"><img class="w-14 h-14 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBLyaED6OQ0TrxX_bMXM8NtcSYM_dhYBp1TGA4GPzswhGvP_H4ZlVoZgxYn2CDMOntgSJSnoJywK3kmhuiUYasRuyH9RcabdbChe9OIG7vktpJGpSc4RQ8n_xYlBTp3mVMgj9zUGWJQM0iymNuxYOhH-JpDA9DnAJZAN75VarP2-2lzCNLxW3eBc3PPNy64TLH7RE956K1SFgciS6x6AWQv4y7m9gzVWgwJHsiW4EJiOiG2GZ5eN96g_OwdlpisA8cObB_YVlMJHVUL" alt="Elena"/><div><h4 class="font-bold">Elena Rodriguez</h4><p class="text-xs text-secondary font-bold uppercase tracking-widest">Madrid, Spain</p></div></div><p class="text-on-surface-variant italic leading-relaxed">"The humanitarian focus of DonorCircle is beautiful. They bridge the gap between clinical need and human kindness."</p></div>
+</div>
+</div>
+</section>
+
+<!-- Emergency CTA -->
+<section class="max-w-7xl mx-auto px-6 mb-24">
+<div class="editorial-gradient rounded-[2.5rem] p-12 md:p-20 relative overflow-hidden text-on-primary">
+<div class="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
+<div class="relative z-10 max-w-2xl">
+<h2 class="text-4xl md:text-6xl font-black font-headline mb-6">Need Blood Urgently?</h2>
+<p class="text-xl text-primary-fixed mb-10 leading-relaxed">Our emergency dispatch system is active 24/7. One click broadcasts to all matching donors.</p>
+<button onclick="window.location.href='request-blood.html'" class="bg-surface text-primary px-10 py-5 rounded-xl text-xl font-black shadow-2xl hover:bg-surface-bright transition-colors flex items-center gap-3">
+<span class="material-symbols-outlined">notification_important</span> Broadcast Urgent Request
+</button>
+</div>
+<div class="hidden lg:block absolute right-20 top-1/2 -translate-y-1/2 opacity-20"><span class="material-symbols-outlined text-[300px]">clinical_notes</span></div>
+</div>
+</section>
+</main>
+
+<footer class="bg-slate-100 dark:bg-slate-950 w-full py-12 px-6 border-t border-slate-200 dark:border-slate-800">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-8 max-w-7xl mx-auto font-body text-sm tracking-wide">
+<div class="space-y-4"><div class="font-headline font-bold text-slate-900 dark:text-slate-100 text-xl flex items-center gap-2"><span class="material-symbols-outlined text-red-700">bloodtype</span> DonorCircle</div><p class="text-slate-500 dark:text-slate-400 leading-relaxed">Bridging the gap between medical urgency and human kindness through technical excellence.</p></div>
+<div class="space-y-4"><h5 class="font-bold text-on-surface uppercase tracking-widest text-xs">Platform</h5><ul class="space-y-2"><li><a class="text-slate-500 dark:text-slate-400 hover:text-red-600 transition-colors" href="find-donors.html">Find Donors</a></li><li><a class="text-slate-500 dark:text-slate-400 hover:text-red-600 transition-colors" href="request-blood.html">Request Blood</a></li><li><a class="text-slate-500 dark:text-slate-400 hover:text-red-600 transition-colors" href="#">Success Stories</a></li></ul></div>
+<div class="space-y-4"><h5 class="font-bold text-on-surface uppercase tracking-widest text-xs">Legal &amp; Support</h5><ul class="space-y-2"><li><a class="text-slate-500 dark:text-slate-400 hover:text-red-600 transition-colors" href="#">Privacy Policy</a></li><li><a class="text-slate-500 dark:text-slate-400 hover:text-red-600 transition-colors" href="#">Terms of Service</a></li><li><a class="text-slate-500 dark:text-slate-400 hover:text-red-600 transition-colors" href="#">Contact Support</a></li></ul></div>
+<div class="space-y-4"><h5 class="font-bold text-on-surface uppercase tracking-widest text-xs">Emergency</h5><div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-red-100 dark:border-red-900/30"><p class="text-red-700 font-bold mb-1">Helpline: 911-BLOOD</p><p class="text-xs text-slate-400">Available 24/7 for critical medical coordination.</p></div></div>
+</div>
+<div class="max-w-7xl mx-auto mt-12 pt-8 border-t border-slate-200 dark:border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4 text-slate-500">
+<p>© 2024 DonorCircle. The Clinical Editorial.</p>
+<div class="flex gap-6"><span class="material-symbols-outlined cursor-pointer hover:text-primary transition-colors">public</span><span class="material-symbols-outlined cursor-pointer hover:text-primary transition-colors">share</span><span class="material-symbols-outlined cursor-pointer hover:text-primary transition-colors">mail</span></div>
+</div>
+</footer>
+
+<!-- Socket.io client -->
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const API = '';  // same origin
+const socket = io();
+
+// ── Auth helpers ─────────────────────────────────────────────────────────
+const getToken = () => localStorage.getItem('dc_token');
+const getUser  = () => { try { return JSON.parse(localStorage.getItem('dc_user')); } catch { return null; } };
+
+// Register socket once connected
+socket.on('connect', () => {
+  const user = getUser();
+  if (user) socket.emit('register_user', user.id);
+});
+
+// ── Real-time: incoming blood request notification ────────────────────────
+socket.on('new_blood_request', (data) => {
+  showToast({
+    type: 'urgent',
+    title: `🩸 Urgent: ${data.bloodGroup} Needed`,
+    body: `${data.hospitalName} — ${data.distanceKm} km away`,
+    action: () => window.location.href = 'dashboard.html',
+    actionLabel: 'Respond Now'
+  });
+});
+
+// ── Load live stats ───────────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const r = await fetch(`${API}/api/admin/stats`);
+    if (!r.ok) return;
+    const data = await r.json();
+    const el = document.getElementById('stat-donors');
+    const el2 = document.getElementById('stat-fulfilled');
+    if (el) el.textContent = (data.verifiedDonors || 0).toLocaleString() + '+';
+    if (el2) el2.textContent = data.fulfilledRequests ? Math.round((data.fulfilledRequests / Math.max(data.totalRequests,1)) * 100) + '%' : '—';
+  } catch{}
+}
+
+// ── Load active request count for hero badge ──────────────────────────────
+async function loadActiveCount() {
+  try {
+    const r = await fetch(`${API}/api/requests/active`);
+    if (!r.ok) return;
+    const data = await r.json();
+    const el = document.getElementById('hero-live-count');
+    if (el) el.textContent = `Live: ${(data.requests || []).length} active requests`;
+  } catch{}
+}
+
+// ── Toast system ──────────────────────────────────────────────────────────
+function showToast({ type='info', title, body, action, actionLabel='View' }) {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.innerHTML = `
+    <div style="flex:1">
+      <p style="font-weight:700;font-size:14px;color:#191c1d;margin:0 0 4px">${title}</p>
+      <p style="font-size:12px;color:#4e6073;margin:0">${body}</p>
+      ${action ? `<button onclick="(${action.toString()})()" style="margin-top:8px;background:#9e2016;color:white;border:none;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer">${actionLabel}</button>` : ''}
+    </div>
+    <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;color:#8d706c;font-size:18px;line-height:1">×</button>
+  `;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 8000);
+}
+
+// ── Update nav based on auth state ───────────────────────────────────────
+function updateNav() {
+  const user = getUser();
+  const btn = document.getElementById('nav-cta-btn');
+  if (user && btn) {
+    btn.textContent = `Hi, ${user.firstName}`;
+    btn.onclick = () => window.location.href = user.role === 'admin' ? 'admin.html' : (user.role === 'patient' ? 'patient-dashboard.html' : 'dashboard.html');
+    // Hide login link when logged in
+    const loginLink = btn.parentElement.querySelector('a[href="login.html"]');
+    if (loginLink) loginLink.style.display = 'none';
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadStats();
+  loadActiveCount();
+  updateNav();
+});
+</script>
+</body>
+</html>

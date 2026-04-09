@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Login — DonorCircle</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = { darkMode:"class", theme:{ extend:{ colors:{ "on-error-container":"#93000a","surface-dim":"#d9dadb","inverse-primary":"#ffb4a9","on-error":"#ffffff","tertiary-container":"#007296","background":"#f8f9fa","on-primary":"#ffffff","on-tertiary":"#ffffff","secondary-container":"#cfe2f9","on-tertiary-container":"#d3eeff","surface-container-low":"#f3f4f5","on-tertiary-fixed-variant":"#004d66","inverse-on-surface":"#f0f1f2","on-background":"#191c1d","secondary-fixed":"#d1e4fb","secondary":"#4e6073","error-container":"#ffdad6","surface":"#f8f9fa","primary":"#9e2016","on-secondary-container":"#526478","surface-tint":"#b02d21","surface-container-high":"#e7e8e9","surface-container":"#edeeef","surface-bright":"#f8f9fa","tertiary-fixed":"#c0e8ff","primary-container":"#c0392b","outline-variant":"#e1bfb9","tertiary":"#005875","on-surface-variant":"#59413d","tertiary-fixed-dim":"#80d0f8","inverse-surface":"#2e3132","on-secondary-fixed":"#091d2e","outline":"#8d706c","surface-container-lowest":"#ffffff","primary-fixed-dim":"#ffb4a9","on-primary-fixed-variant":"#8e130c","on-secondary-fixed-variant":"#36485b","on-primary-fixed":"#410000","error":"#ba1a1a","on-secondary":"#ffffff","surface-container-highest":"#e1e3e4","primary-fixed":"#ffdad5","secondary-fixed-dim":"#b5c8df","on-primary-container":"#ffe5e1","surface-variant":"#e1e3e4","on-surface":"#191c1d","on-tertiary-fixed":"#001e2b" }, borderRadius:{ "DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px" }, fontFamily:{ "headline":["Manrope"],"body":["Inter"],"label":["Inter"] } } } }
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { font-family: 'Inter', sans-serif; }
+  h1, h2, h3, h4 { font-family: 'Manrope', sans-serif; }
+  #banner { display:none; position:fixed; top:24px; left:50%; transform:translateX(-50%); z-index:200; padding:12px 24px; border-radius:12px; font-weight:700; font-size:14px; box-shadow:0 4px 16px rgba(0,0,0,0.1); }
+  .login-bg { background: radial-gradient(ellipse at 30% 20%, rgba(158,32,22,0.06) 0%, transparent 50%), radial-gradient(ellipse at 70% 80%, rgba(0,88,117,0.05) 0%, transparent 50%); }
+</style>
+</head>
+<body class="bg-background text-on-surface login-bg">
+
+<div id="banner"></div>
+
+<!-- Top Bar -->
+<nav class="fixed top-0 w-full z-50 bg-slate-50/70 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto">
+<a href="index.html" class="text-2xl font-black text-red-800 flex items-center gap-2 font-['Manrope'] tracking-tight">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">bloodtype</span> DonorCircle
+</a>
+<div class="hidden md:flex items-center gap-8 font-['Manrope'] tracking-tight">
+<a class="text-slate-600 hover:text-red-600 transition-colors" href="index.html">Home</a>
+<a class="text-slate-600 hover:text-red-600 transition-colors" href="find-donors.html">Find Donors</a>
+<a class="text-slate-600 hover:text-red-600 transition-colors" href="request-blood.html">Request Blood</a>
+</div>
+<div class="flex items-center gap-3">
+<a href="register.html" class="bg-primary text-on-primary px-6 py-2.5 rounded-xl font-bold hover:bg-primary-container transition-colors shadow-sm">Register</a>
+</div>
+</div>
+</nav>
+
+<main class="min-h-screen flex items-center justify-center px-6 pt-20 pb-16">
+<div class="w-full max-w-md">
+<!-- Logo / Header -->
+<div class="text-center mb-10">
+<div class="relative inline-block mb-6">
+<div class="absolute inset-0 bg-primary/10 blur-3xl rounded-full scale-150"></div>
+<div class="relative bg-surface-container-lowest w-20 h-20 rounded-3xl flex items-center justify-center mx-auto shadow-xl border border-outline-variant/10">
+<span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</div>
+</div>
+<h1 class="text-4xl font-black tracking-tighter">Welcome Back</h1>
+<p class="text-secondary mt-2 text-lg">Sign in to continue saving lives.</p>
+</div>
+
+<!-- Login Card -->
+<div class="bg-surface-container-lowest rounded-[2rem] p-8 md:p-10 shadow-xl border border-outline-variant/10">
+<form id="login-form" class="space-y-5">
+<div class="space-y-2">
+<label class="text-xs font-bold uppercase tracking-widest text-on-surface-variant block">Email Address</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-secondary text-lg">mail</span>
+<input id="email" type="email" required placeholder="your@email.com"
+  class="w-full bg-surface-container-high border-none rounded-xl py-4 pl-12 pr-4 text-on-surface focus:ring-2 focus:ring-primary placeholder:text-slate-400 transition-all"/>
+</div>
+</div>
+
+<div class="space-y-2">
+<div class="flex justify-between items-center">
+<label class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Password</label>
+</div>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-secondary text-lg">lock</span>
+<input id="password" type="password" required placeholder="••••••••"
+  class="w-full bg-surface-container-high border-none rounded-xl py-4 pl-12 pr-12 text-on-surface focus:ring-2 focus:ring-primary placeholder:text-slate-400 transition-all"/>
+<button type="button" onclick="togglePassword()" class="absolute right-4 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface transition-colors">
+<span id="eye-icon" class="material-symbols-outlined text-lg">visibility_off</span>
+</button>
+</div>
+</div>
+
+<button id="login-btn" type="submit"
+  class="w-full bg-primary text-on-primary py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-3 hover:bg-primary-container transition-all shadow-lg shadow-primary/20 active:scale-[0.98]">
+<span class="material-symbols-outlined">login</span> Sign In
+</button>
+</form>
+
+<div class="mt-8 pt-6 border-t border-outline-variant/10 text-center">
+<p class="text-secondary text-sm">Don't have an account?</p>
+<a href="register.html" class="inline-flex items-center gap-2 text-primary font-bold mt-2 hover:underline">
+<span class="material-symbols-outlined text-sm">person_add</span> Register as Donor
+</a>
+</div>
+</div>
+
+<!-- Trust badge -->
+<div class="mt-8 text-center">
+<div class="inline-flex items-center gap-3 bg-surface-container-low px-5 py-3 rounded-xl text-xs text-secondary">
+<span class="material-symbols-outlined text-tertiary text-sm" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<span>256-bit encrypted · HIPAA compliant · Trusted by hospitals</span>
+</div>
+</div>
+</div>
+</main>
+
+<footer class="bg-slate-100 w-full py-8 px-6 border-t border-slate-200">
+<div class="max-w-7xl mx-auto text-center text-slate-500 text-sm">© 2024 DonorCircle. The Clinical Editorial.</div>
+</footer>
+
+<script>
+const API = '';
+
+function togglePassword() {
+  const input = document.getElementById('password');
+  const icon = document.getElementById('eye-icon');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.textContent = 'visibility';
+  } else {
+    input.type = 'password';
+    icon.textContent = 'visibility_off';
+  }
+}
+
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="material-symbols-outlined animate-spin">progress_activity</span> Signing in...';
+
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  try {
+    const r = await fetch(`${API}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await r.json();
+
+    if (r.ok) {
+      localStorage.setItem('dc_token', data.token);
+      localStorage.setItem('dc_user', JSON.stringify(data.user));
+
+      showBanner(`Welcome back, ${data.user.firstName}!`, 'success');
+
+      // Route based on role
+      setTimeout(() => {
+        switch (data.user.role) {
+          case 'admin':
+            window.location.href = 'admin.html';
+            break;
+          case 'patient':
+            window.location.href = 'patient-dashboard.html';
+            break;
+          default: // donor
+            window.location.href = 'dashboard.html';
+        }
+      }, 800);
+    } else {
+      showBanner(data.message || 'Invalid credentials.', 'error');
+      btn.disabled = false;
+      btn.innerHTML = '<span class="material-symbols-outlined">login</span> Sign In';
+    }
+  } catch (err) {
+    showBanner('Connection error. Please try again.', 'error');
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-symbols-outlined">login</span> Sign In';
+  }
+});
+
+function showBanner(msg, type) {
+  const b = document.getElementById('banner');
+  b.textContent = msg;
+  b.style.display = 'block';
+  b.style.background = type === 'success' ? '#d1fae5' : '#ffdad6';
+  b.style.color = type === 'success' ? '#065f46' : '#93000a';
+  setTimeout(() => { b.style.display = 'none'; }, 4000);
+}
+
+// If already logged in, redirect
+window.addEventListener('DOMContentLoaded', () => {
+  const token = localStorage.getItem('dc_token');
+  const user = (() => { try { return JSON.parse(localStorage.getItem('dc_user')); } catch { return null; } })();
+  if (token && user) {
+    switch (user.role) {
+      case 'admin': window.location.href = 'admin.html'; break;
+      case 'patient': window.location.href = 'patient-dashboard.html'; break;
+      default: window.location.href = 'dashboard.html';
+    }
+  }
+});
+</script>
+</body>
+</html>

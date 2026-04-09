@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DonorCircle — Patient Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;500;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script id="tailwind-config">
+  tailwind.config = { darkMode:"class", theme:{ extend:{ colors:{ "on-error-container":"#93000a","surface-dim":"#d9dadb","inverse-primary":"#ffb4a9","on-error":"#ffffff","tertiary-container":"#007296","background":"#f8f9fa","on-primary":"#ffffff","on-tertiary":"#ffffff","secondary-container":"#cfe2f9","on-tertiary-container":"#d3eeff","surface-container-low":"#f3f4f5","on-tertiary-fixed-variant":"#004d66","inverse-on-surface":"#f0f1f2","on-background":"#191c1d","secondary-fixed":"#d1e4fb","secondary":"#4e6073","error-container":"#ffdad6","surface":"#f8f9fa","primary":"#9e2016","on-secondary-container":"#526478","surface-tint":"#b02d21","surface-container-high":"#e7e8e9","surface-container":"#edeeef","surface-bright":"#f8f9fa","tertiary-fixed":"#c0e8ff","primary-container":"#c0392b","outline-variant":"#e1bfb9","tertiary":"#005875","on-surface-variant":"#59413d","tertiary-fixed-dim":"#80d0f8","inverse-surface":"#2e3132","on-secondary-fixed":"#091d2e","outline":"#8d706c","surface-container-lowest":"#ffffff","primary-fixed-dim":"#ffb4a9","on-primary-fixed-variant":"#8e130c","on-secondary-fixed-variant":"#36485b","on-primary-fixed":"#410000","error":"#ba1a1a","on-secondary":"#ffffff","surface-container-highest":"#e1e3e4","primary-fixed":"#ffdad5","secondary-fixed-dim":"#b5c8df","on-primary-container":"#ffe5e1","surface-variant":"#e1e3e4","on-surface":"#191c1d","on-tertiary-fixed":"#001e2b" }, borderRadius:{ "DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px" }, fontFamily:{ "headline":["Manrope"],"body":["Inter"],"label":["Inter"] } } } }
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { font-family: 'Inter', sans-serif; }
+  h1, h2, h3, h4 { font-family: 'Manrope', sans-serif; }
+  .donor-card-enter { animation: cardIn 0.4s ease both; }
+  @keyframes cardIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body class="bg-surface text-on-surface">
+
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-slate-50/70 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center px-6 py-4 max-w-full">
+<div class="text-2xl font-black text-red-800 flex items-center gap-2 font-['Manrope'] tracking-tight">
+<span class="material-symbols-outlined text-primary">bloodtype</span> DonorCircle
+</div>
+<div class="hidden md:flex items-center gap-8 font-['Manrope'] tracking-tight">
+<a class="text-slate-600 hover:text-red-600" href="index.html">Home</a>
+<a class="text-slate-600 hover:text-red-600" href="find-donors.html">Find Donors</a>
+<a class="text-slate-600 hover:text-red-600" href="request-blood.html">Request Blood</a>
+<a class="text-red-700 font-bold border-b-2 border-red-700" href="patient-dashboard.html">Dashboard</a>
+</div>
+<div class="flex items-center gap-4">
+<button onclick="logout()" class="bg-primary text-on-primary px-6 py-2.5 rounded-xl font-bold hover:bg-primary-container transition-colors shadow-sm">Logout</button>
+</div>
+</div>
+</nav>
+
+<main class="pt-24 pb-20 px-4 md:px-8 max-w-7xl mx-auto space-y-8">
+<!-- Header -->
+<header class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div class="space-y-1">
+<p class="text-primary font-bold uppercase tracking-widest text-xs">Clinical Status</p>
+<h1 class="text-4xl md:text-5xl font-extrabold tracking-tighter text-on-surface">Patient Dashboard</h1>
+</div>
+<!-- Live Pulse -->
+<div id="pulse-badge" class="bg-primary-container/10 border border-primary/10 rounded-2xl p-4 flex items-center gap-4 backdrop-blur-sm">
+<div class="relative flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-primary"></span></div>
+<span id="pulse-text" class="text-primary font-bold text-lg">Waiting for donors...</span>
+</div>
+</header>
+
+<!-- Bento Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<div class="lg:col-span-8 space-y-6">
+
+<!-- Active Request Card -->
+<section id="active-request-section" class="bg-surface-container-lowest border border-outline-variant/10 rounded-[2rem] p-8 shadow-sm relative overflow-hidden">
+<div class="absolute top-0 right-0 p-8">
+<span id="request-status-badge" class="bg-primary text-on-primary px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest flex items-center gap-2">No Active Request</span>
+</div>
+<div class="flex flex-col md:flex-row gap-8 items-start md:items-center">
+<div class="flex-shrink-0">
+<div class="w-24 h-24 rounded-3xl bg-red-50 flex items-center justify-center text-primary border border-red-100">
+<span id="req-blood-group" class="text-5xl font-black">—</span>
+</div>
+</div>
+<div class="space-y-4">
+<div>
+<h2 class="text-2xl font-extrabold text-on-surface">Emergency Blood Request</h2>
+<p id="req-hospital" class="text-secondary font-medium flex items-center gap-2 mt-1"><span class="material-symbols-outlined text-sm">location_on</span> —</p>
+</div>
+<div class="flex flex-wrap gap-4">
+<div class="bg-surface-container-low px-4 py-2 rounded-xl"><span class="block text-[10px] text-on-surface-variant uppercase font-bold">Priority</span><span id="req-urgency" class="text-primary font-bold">—</span></div>
+<div class="bg-surface-container-low px-4 py-2 rounded-xl"><span class="block text-[10px] text-on-surface-variant uppercase font-bold">Requested</span><span id="req-time" class="text-on-surface font-bold">—</span></div>
+<div class="bg-surface-container-low px-4 py-2 rounded-xl"><span class="block text-[10px] text-on-surface-variant uppercase font-bold">Volume</span><span id="req-units" class="text-on-surface font-bold">—</span></div>
+</div>
+</div>
+</div>
+<div id="no-request-cta" class="mt-6 pt-6 border-t border-outline-variant/10">
+<p class="text-secondary mb-4">You have no active blood request. Post one to start finding donors instantly.</p>
+<button onclick="window.location.href='request-blood.html'" class="bg-primary text-on-primary px-8 py-3 rounded-xl font-bold hover:bg-primary-container transition-all">Post a Blood Request</button>
+</div>
+</section>
+
+<!-- Interactive Map -->
+<section class="rounded-[2rem] h-[450px] overflow-hidden relative shadow-inner border border-outline-variant/10">
+<div id="patient-map" style="width:100%;height:100%;z-index:1;"></div>
+<div id="map-status" class="absolute bottom-4 left-4 z-[1000] bg-surface-container-lowest/90 backdrop-blur px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest border border-outline-variant/10 shadow-sm">Syncing with clinical grid...</div>
+</section>
+</div>
+
+<!-- Right: Live Responses -->
+<div class="lg:col-span-4 space-y-6">
+<section class="bg-surface-container-low rounded-[2rem] p-6 flex flex-col min-h-[600px] border border-outline-variant/10">
+<div class="mb-6">
+<h3 class="text-xl font-extrabold text-on-surface">Live Responses</h3>
+<p class="text-xs text-on-surface-variant font-medium">Coordinating humanitarian aid in real-time</p>
+</div>
+<div id="live-donors" class="space-y-4 flex-grow overflow-y-auto pr-2">
+<p class="text-secondary text-sm text-center pt-8">Donor responses will appear here in real-time.</p>
+</div>
+<div class="mt-6 pt-6 border-t border-outline-variant/10">
+<button onclick="broadcastUrgent()" class="w-full bg-tertiary text-on-tertiary py-4 rounded-2xl font-bold flex items-center justify-center gap-3 shadow-lg shadow-tertiary/20">
+<span class="material-symbols-outlined">share</span> Broadcast Widely
+</button>
+</div>
+</section>
+</div>
+</div>
+
+<!-- Request History -->
+<section class="space-y-6 pt-8">
+<div class="flex items-center justify-between px-2">
+<h3 class="text-2xl font-extrabold text-on-surface">Request History</h3>
+<button onclick="loadHistory()" class="text-primary font-bold text-sm flex items-center gap-2">Refresh <span class="material-symbols-outlined text-sm">refresh</span></button>
+</div>
+<div class="bg-surface-container-lowest rounded-[2rem] overflow-hidden shadow-sm border border-outline-variant/5">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low"><tr>
+<th class="px-8 py-5 text-[10px] font-black uppercase tracking-[0.15em] text-on-surface-variant">Date</th>
+<th class="px-8 py-5 text-[10px] font-black uppercase tracking-[0.15em] text-on-surface-variant">Type</th>
+<th class="px-8 py-5 text-[10px] font-black uppercase tracking-[0.15em] text-on-surface-variant">Facility</th>
+<th class="px-8 py-5 text-[10px] font-black uppercase tracking-[0.15em] text-on-surface-variant">Donors</th>
+<th class="px-8 py-5 text-[10px] font-black uppercase tracking-[0.15em] text-on-surface-variant">Outcome</th>
+</tr></thead>
+<tbody id="history-tbody" class="divide-y divide-outline-variant/10">
+<tr><td colspan="5" class="px-8 py-6 text-center text-secondary">Loading history...</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+
+<footer class="bg-slate-100 w-full py-12 px-6 border-t border-slate-200">
+<div class="max-w-7xl mx-auto text-center text-slate-500 text-sm">© 2024 DonorCircle. The Clinical Editorial.</div>
+</footer>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const API = '';
+const socket = io();
+const getToken = () => localStorage.getItem('dc_token');
+const getUser  = () => { try { return JSON.parse(localStorage.getItem('dc_user')); } catch { return null; } };
+let donorCount = 0;
+let patientMap, hospitalMarker;
+const donorMarkers = {};
+
+// ── Initialize Leaflet Map ────────────────────────────────────────────────
+function initPatientMap(lat, lng) {
+  if (patientMap) return;
+  patientMap = L.map('patient-map', { zoomControl: false }).setView([lat, lng], 14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19,
+  }).addTo(patientMap);
+  L.control.zoom({ position: 'bottomright' }).addTo(patientMap);
+
+  const hospitalIcon = L.divIcon({
+    className: '',
+    html: `<div class="relative flex items-center justify-center">
+            <div class="absolute h-16 w-16 bg-primary/20 rounded-full animate-ping"></div>
+            <div class="z-10 bg-primary text-on-primary p-3 rounded-full shadow-lg" style="display:flex;align-items:center;justify-content:center;">
+              <span class="material-symbols-outlined" style="font-size:24px;">local_hospital</span>
+            </div>
+          </div>`,
+    iconSize: [64, 64],
+    iconAnchor: [32, 32],
+  });
+  hospitalMarker = L.marker([lat, lng], { icon: hospitalIcon }).addTo(patientMap);
+  hospitalMarker.bindPopup('<b>Emergency Facility</b><br>Requesting Blood Now').openPopup();
+}
+
+function addDonorMarker(data) {
+  if (!patientMap || !data.latitude || !data.longitude) return;
+  
+  const donorIcon = L.divIcon({
+    className: '',
+    html: `<div class="bg-surface-container-lowest p-1 rounded-full shadow-md flex items-center gap-2 pr-3 border border-primary/20">
+      <div class="w-8 h-8 rounded-full bg-primary-fixed text-primary font-black text-xs flex items-center justify-center">
+        ${(data.donorName||'').split(' ').map(n=>n[0]).join('')}
+      </div>
+      <span class="text-[10px] font-bold text-on-surface whitespace-nowrap">${data.donorName} (${data.estimatedArrival})</span>
+    </div>`,
+    iconSize: [120, 40],
+    iconAnchor: [20, 20],
+  });
+
+  const marker = L.marker([data.latitude, data.longitude], { icon: donorIcon }).addTo(patientMap);
+  marker.bindPopup(`<b>${data.donorName}</b> is on the way!<br>ETA: ${data.estimatedArrival}`);
+  donorMarkers[data.donorId] = marker;
+
+  // Zoom to fit both hospital and new donor
+  const bounds = L.latLngBounds([hospitalMarker.getLatLng(), marker.getLatLng()]);
+  patientMap.fitBounds(bounds.pad(0.2));
+}
+
+function logout() {
+  localStorage.removeItem('dc_token');
+  localStorage.removeItem('dc_user');
+  window.location.href = 'index.html';
+}
+
+// ── Load active request ───────────────────────────────────────────────────
+async function loadMyRequest() {
+  const token = getToken();
+  if (!token) return;
+  try {
+    const r = await fetch(`${API}/api/requests/my-request`, { headers: { Authorization: `Bearer ${token}` } });
+    if (r.status === 404) { 
+      document.getElementById('no-request-cta').style.display = 'block'; 
+      return; 
+    }
+    const data = await r.json();
+    const req = data.request;
+    document.getElementById('no-request-cta').style.display = 'none';
+
+    // Initialize map at hospital location
+    if (req.location && req.location.coordinates) {
+      const [lng, lat] = req.location.coordinates;
+      initPatientMap(lat, lng);
+    } else {
+      // Fallback: search-based or static
+      initPatientMap(20.5937, 78.9629); 
+    }
+
+    document.getElementById('req-blood-group').textContent = req.bloodGroup;
+    document.getElementById('req-hospital').innerHTML = `<span class="material-symbols-outlined text-sm">location_on</span> ${req.hospitalName}, ${req.city}`;
+    document.getElementById('req-urgency').textContent = req.urgencyLevel === 'critical' ? 'Critical' : 'Normal';
+    document.getElementById('req-time').textContent = new Date(req.createdAt).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('req-units').textContent = `${req.unitsRequired} Unit${req.unitsRequired > 1 ? 's' : ''}`;
+    document.getElementById('request-status-badge').textContent = req.status.toUpperCase();
+
+    // Render already-accepted donors
+    const liveDonors = document.getElementById('live-donors');
+    const accepted = req.acceptedDonors || [];
+    donorCount = accepted.length;
+    document.getElementById('pulse-text').textContent = `${donorCount} donor${donorCount !== 1 ? 's' : ''} on the way`;
+
+    if (accepted.length) {
+      liveDonors.innerHTML = accepted.map((d, i) => renderDonorCard(d.donorId, d.estimatedArrival, i)).join('');
+      accepted.forEach(d => {
+        if (d.donorId && d.donorId.location) {
+          addDonorMarker({
+            donorId: d.donorId._id,
+            donorName: `${d.donorId.firstName} ${d.donorId.lastName}`,
+            estimatedArrival: d.estimatedArrival,
+            latitude: d.donorId.location.coordinates[1],
+            longitude: d.donorId.location.coordinates[0]
+          });
+        }
+      });
+    }
+  } catch(e) { console.error(e); }
+}
+
+function renderDonorCard(donor, eta, index) {
+  const name = donor ? `${donor.firstName || ''} ${donor.lastName || ''}` : 'Donor';
+  const initials = donor ? `${(donor.firstName||'')[0]}${(donor.lastName||'')[0]}` : 'D';
+  const icons = ['directions_car','directions_bike','directions_walk'];
+  return `<div class="bg-surface-container-lowest p-5 rounded-2xl flex items-center justify-between group hover:bg-primary transition-all duration-300 donor-card-enter">
+    <div class="flex items-center gap-4">
+      <div class="relative">
+        <div class="w-14 h-14 rounded-2xl bg-primary-fixed text-primary flex items-center justify-center font-black text-lg group-hover:text-on-primary">${initials}</div>
+        <span class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-surface-container-lowest rounded-full"></span>
+      </div>
+      <div>
+        <h4 class="font-bold text-on-surface group-hover:text-on-primary">${name}</h4>
+        <div class="flex items-center gap-2 text-xs text-on-surface-variant group-hover:text-on-primary/80">
+          <span class="material-symbols-outlined text-[14px]">${icons[index % 3]}</span>
+          <span>ETA: ${eta || '—'}</span>
+        </div>
+      </div>
+    </div>
+    <button class="bg-surface-container-low group-hover:bg-on-primary text-primary group-hover:text-primary p-3 rounded-xl transition-colors"><span class="material-symbols-outlined">call</span></button>
+  </div>`;
+}
+
+// ── Socket.io: donor_accepted ──────────────────────────────────────────────
+socket.on('connect', () => {
+  const user = getUser();
+  if (user) socket.emit('register_user', user.id);
+});
+
+socket.on('donor_accepted', (data) => {
+  donorCount++;
+  document.getElementById('pulse-text').textContent = `${donorCount} donor${donorCount !== 1 ? 's' : ''} on the way`;
+  const liveDonors = document.getElementById('live-donors');
+  if (liveDonors.querySelector('p')) liveDonors.innerHTML = '';
+  
+  const card = document.createElement('div');
+  card.innerHTML = renderDonorCard(
+    { firstName: data.donorName?.split(' ')[0] || 'Donor', lastName: data.donorName?.split(' ')[1] || '' },
+    data.estimatedArrival,
+    donorCount - 1
+  );
+  liveDonors.prepend(card.firstElementChild);
+
+  // Add marker to map
+  addDonorMarker(data);
+});
+
+// ── History ───────────────────────────────────────────────────────────────
+async function loadHistory() {
+  const token = getToken();
+  if (!token) return;
+  try {
+    const r = await fetch(`${API}/api/patient/history`, { headers:{ Authorization:`Bearer ${token}` } });
+    const data = await r.json();
+    const tbody = document.getElementById('history-tbody');
+    const requests = data.requests || [];
+    if (!requests.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="px-8 py-6 text-center text-secondary">No request history yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = requests.map(req => `
+      <tr class="hover:bg-surface-container transition-colors">
+        <td class="px-8 py-6 font-medium">${new Date(req.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</td>
+        <td class="px-8 py-6"><span class="bg-red-50 text-red-700 px-3 py-1 rounded-lg text-xs font-bold border border-red-100">${req.bloodGroup}</span></td>
+        <td class="px-8 py-6 text-on-surface-variant">${req.hospitalName}</td>
+        <td class="px-8 py-6 text-on-surface-variant">${req.acceptedDonors?.length || 0} Respondent${(req.acceptedDonors?.length || 0) !== 1 ? 's' : ''}</td>
+        <td class="px-8 py-6">
+          <span class="flex items-center gap-2 font-bold text-sm ${req.status === 'fulfilled' ? 'text-green-700' : 'text-secondary'}">
+            <span class="material-symbols-outlined text-[16px]">${req.status === 'fulfilled' ? 'check_circle' : 'history'}</span>
+            ${req.status.charAt(0).toUpperCase() + req.status.slice(1)}
+          </span>
+        </td>
+      </tr>`).join('');
+  } catch(e) { console.error(e); }
+}
+
+// ── Broadcast urgent ──────────────────────────────────────────────────────
+function broadcastUrgent() {
+  window.location.href = 'request-blood.html';
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadMyRequest();
+  loadHistory();
+});
+</script>
+</body>
+</html>
