@@ -51,7 +51,7 @@ Inside the `server/` folder, create a file called `.env` and paste this:
 # ==============================================
 
 # MongoDB Atlas
-MONGODB_URI=mongodb+srv://aditya:aditya@cluster0.6vxzsrs.mongodb.net/donorcircle?appName=Cluster0&retryWrites=true&w=majority
+MONGODB_URI=
 
 # JWT
 JWT_SECRET=dc_jwt_s3cr3t_2024_k3y_x9p2q7r1m5n8v4w6y0z
@@ -61,13 +61,13 @@ PORT=5000
 CLIENT_URL=http://localhost:3000
 
 # Cloudinary
-CLOUDINARY_CLOUD_NAME=dosmaebhe
-CLOUDINARY_API_KEY=329642967487196
-CLOUDINARY_API_SECRET=VNbYEgsCKt2LxkExtGovRe33Fm0
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
 
 # Gmail SMTP
-GMAIL_USER=support.findit@gmail.com
-GMAIL_APP_PASSWORD=mbdrttttxbgvykum
+GMAIL_USER=
+GMAIL_APP_PASSWORD=
 ```
 
 > ⚠️ **Important:** The `.env` file is NOT included in the project by default for security. Your friend MUST create it manually.
